@@ -1,0 +1,3395 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INDEX 0 // SQL — Interactive SQL Mastery Studio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-canvas: #09090b;
+      --bg-panel: #111114;
+      --bg-elevated: #18181b;
+      --bg-hover: #222227;
+      --border-hairline: #27272a;
+      --border-strong: #3f3f46;
+      --text-primary: #fafafa;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.12);
+    }
+    html:not(.dark) {
+      --bg-canvas: #f8fafc;
+      --bg-panel: #ffffff;
+      --bg-elevated: #f1f5f9;
+      --bg-hover: #e2e8f0;
+      --border-hairline: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #09090b;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.10);
+    }
+    * { box-sizing: border-box; }
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      margin: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .panel {
+      background-color: var(--bg-panel);
+      border-color: var(--border-hairline);
+    }
+    .elevated {
+      background-color: var(--bg-elevated);
+      border-color: var(--border-hairline);
+    }
+    .hairline { border-color: var(--border-hairline); }
+    .text-sec { color: var(--text-secondary); }
+    .text-mut { color: var(--text-muted); }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+    /* SQL Editor styling */
+    .sql-editor-wrap {
+      position: relative;
+      display: flex;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .sql-gutter {
+      user-select: none;
+      text-align: right;
+      padding: 14px 12px 14px 10px;
+      min-width: 44px;
+      color: var(--text-muted);
+      background-color: var(--bg-canvas);
+      border-right: 1px solid var(--border-hairline);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+    .sql-textarea {
+      width: 100%;
+      min-height: 190px;
+      padding: 14px 16px;
+      background: transparent;
+      color: var(--text-primary);
+      border: none;
+      outline: none;
+      resize: vertical;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.65;
+      tab-size: 2;
+      white-space: pre;
+      overflow-x: auto;
+    }
+    .code-inline {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82em;
+      padding: 0.12rem 0.38rem;
+      border-radius: 5px;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      color: #38bdf8;
+    }
+    html:not(.dark) .code-inline {
+      color: #0369a1;
+    }
+    .nav-btn.active {
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+    .lesson-item.active {
+      background-color: var(--accent-soft);
+      border-left: 2px solid var(--accent);
+      color: var(--text-primary);
+    }
+    .toast-enter {
+      animation: toastSlide 0.22s ease-out forwards;
+    }
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .data-table th {
+      position: sticky;
+      top: 0;
+      background-color: var(--bg-elevated);
+      z-index: 2;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+  <!-- TOP NAVIGATION BAR (INDEX 0 Minimalist Chrome) -->
+  <header class="panel border-b sticky top-0 z-30 h-14 px-3 sm:px-5 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-3 min-w-0">
+      <button id="mobileMenuBtn" class="lg:hidden p-1.5 rounded-md hover:bg-zinc-800/40 text-sec" title="Toggle Curriculum">
+        <i data-lucide="panel-left" class="w-4 h-4"></i>
+      </button>
+      <div class="flex items-center gap-2.5 select-none">
+        <div class="w-7 h-7 rounded-md bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center font-mono text-xs font-bold text-emerald-400">
+          0
+        </div>
+        <div class="leading-tight">
+          <div class="flex items-center gap-1.5">
+            <span class="font-mono text-xs sm:text-sm font-semibold tracking-tight">INDEX 0</span>
+            <span class="text-mut font-mono text-xs">//</span>
+            <span class="font-mono text-xs sm:text-sm font-semibold text-emerald-400">SQL</span>
+          </div>
+          <p class="hidden sm:block text-[10px] text-mut tracking-wide">CUSTOM ENGINE · STEP-BY-STEP COACH</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Primary Views -->
+    <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar" aria-label="Main views">
+      <button data-view="learn" class="nav-btn active flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium border border-transparent text-sec hover:text-[var(--text-primary)] transition">
+        <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+        <span>Learn</span>
+      </button>
+      <button data-view="sandbox" class="nav-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium border border-transparent text-sec hover:text-[var(--text-primary)] transition">
+        <i data-lucide="terminal" class="w-3.5 h-3.5"></i>
+        <span>Sandbox</span>
+      </button>
+      <button data-view="cheatsheet" class="nav-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium border border-transparent text-sec hover:text-[var(--text-primary)] transition">
+        <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">Cheat Sheet</span>
+        <span class="sm:hidden">Ref</span>
+      </button>
+      <button data-view="schema" class="nav-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium border border-transparent text-sec hover:text-[var(--text-primary)] transition">
+        <i data-lucide="database" class="w-3.5 h-3.5"></i>
+        <span>Schema</span>
+      </button>
+      <button data-view="resources" class="nav-btn flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-medium border border-transparent text-sec hover:text-[var(--text-primary)] transition">
+        <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+        <span class="hidden md:inline">Web Sites</span>
+        <span class="md:hidden">Links</span>
+      </button>
+    </nav>
+
+    <!-- Right Controls -->
+    <div class="flex items-center gap-2 shrink-0">
+      <div class="hidden sm:flex items-center gap-2 px-2.5 py-1 rounded-md elevated border text-xs font-mono">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="globalProgressText">0/21</span>
+        <div class="w-14 h-1.5 rounded-full bg-zinc-700/50 overflow-hidden">
+          <div id="globalProgressBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+      <button id="themeToggleBtn" class="p-1.5 rounded-md elevated border text-sec hover:text-[var(--text-primary)] transition" title="Toggle Light/Dark Theme">
+        <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+        <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 flex flex-col min-h-0">
+
+    <!-- ==================== VIEW 1: LEARN & PRACTICE IDE ==================== -->
+    <section id="view-learn" class="flex-1 flex flex-col lg:flex-row min-h-[calc(100vh-3.5rem)]">
+      <!-- Left Curriculum Sidebar -->
+      <aside id="curriculumSidebar" class="hidden lg:flex flex-col w-full lg:w-72 xl:w-80 shrink-0 panel border-b lg:border-b-0 lg:border-r max-h-[50vh] lg:max-h-[calc(100vh-3.5rem)] overflow-y-auto">
+        <div class="p-3.5 border-b hairline flex items-center justify-between">
+          <div>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-sec">Curriculum Track</h2>
+            <p class="text-[11px] text-mut mt-0.5">7 Modules · 21 Graded Drills</p>
+          </div>
+          <button id="resetProgressBtn" class="text-[11px] text-mut hover:text-rose-400 transition px-2 py-1 rounded hover:bg-rose-500/10" title="Reset progress">
+            Reset
+          </button>
+        </div>
+        <div id="curriculumList" class="p-2 space-y-1.5 flex-1"></div>
+      </aside>
+
+      <!-- Center Split: Problem Brief + SQL Editor & Output -->
+      <div class="flex-1 flex flex-col xl:flex-row min-w-0">
+        <!-- Lesson Brief & Coaching Guide -->
+        <div class="xl:w-[44%] flex flex-col border-b xl:border-b-0 xl:border-r hairline xl:max-h-[calc(100vh-3.5rem)] overflow-y-auto p-4 sm:p-5 space-y-4">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="lessonModuleTag" class="font-mono text-[11px] px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-400 border border-indigo-500/25">MODULE 1</span>
+                <span id="lessonDiffTag" class="font-mono text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">BEGINNER</span>
+                <span id="lessonStatusBadge" class="hidden font-mono text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">PASSED</span>
+              </div>
+              <h1 id="lessonTitle" class="text-lg sm:text-xl font-semibold tracking-tight mt-2">Loading lesson...</h1>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="prevLessonBtn" class="p-1.5 rounded-md elevated border text-sec hover:text-[var(--text-primary)] disabled:opacity-35 transition" title="Previous Lesson">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <button id="nextLessonBtn" class="p-1.5 rounded-md elevated border text-sec hover:text-[var(--text-primary)] disabled:opacity-35 transition" title="Next Lesson">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Concept Teaching Card -->
+          <div class="elevated border rounded-lg p-3.5 space-y-2">
+            <div class="flex items-center gap-1.5 text-xs font-semibold text-sky-400 uppercase tracking-wider">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>Concept & Pattern</span>
+            </div>
+            <p id="lessonConcept" class="text-xs sm:text-[13px] leading-relaxed text-sec"></p>
+            <pre id="lessonSyntax" class="text-[11.5px] font-mono p-2.5 rounded-md bg-[var(--bg-canvas)] border hairline overflow-x-auto text-emerald-400"></pre>
+          </div>
+
+          <!-- Task Prompt -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-sec flex items-center gap-1.5">
+                <i data-lucide="target" class="w-3.5 h-3.5 text-amber-400"></i>
+                <span>Your Challenge</span>
+              </h3>
+              <span id="lessonTablesHint" class="font-mono text-[11px] text-mut"></span>
+            </div>
+            <p id="lessonTask" class="text-sm leading-relaxed"></p>
+            <div id="lessonRequirements" class="space-y-1 pt-1"></div>
+          </div>
+
+          <!-- Expected Output Preview Accordion -->
+          <div class="elevated border rounded-lg overflow-hidden">
+            <button id="toggleExpectedBtn" class="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-medium text-sec hover:text-[var(--text-primary)] transition">
+              <span class="flex items-center gap-2">
+                <i data-lucide="table-2" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>Expected Output Preview</span>
+                <span id="expectedRowCount" class="font-mono text-[11px] text-mut"></span>
+              </span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform" id="expectedChevron"></i>
+            </button>
+            <div id="expectedPreviewWrap" class="hidden border-t hairline max-h-56 overflow-auto"></div>
+          </div>
+
+          <!-- Progressive Coaching Hints & Solution -->
+          <div class="space-y-2 pt-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <button id="hint1Btn" class="px-2.5 py-1.5 rounded-md elevated border text-xs font-medium text-amber-400 hover:bg-amber-500/10 transition flex items-center gap-1.5">
+                <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i>
+                <span>Hint 1</span>
+              </button>
+              <button id="hint2Btn" class="px-2.5 py-1.5 rounded-md elevated border text-xs font-medium text-sky-400 hover:bg-sky-500/10 transition flex items-center gap-1.5">
+                <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
+                <span>Hint 2 (Structure)</span>
+              </button>
+              <button id="solutionBtn" class="px-2.5 py-1.5 rounded-md elevated border text-xs font-medium text-sec hover:text-[var(--text-primary)] transition flex items-center gap-1.5">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                <span>Reveal Solution</span>
+              </button>
+            </div>
+            <div id="hintsContainer" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Right Pane: SQL Code Editor + Vetting & Results -->
+        <div class="xl:w-[56%] flex flex-col min-w-0 xl:max-h-[calc(100vh-3.5rem)]">
+          <!-- Editor Toolbar -->
+          <div class="panel border-b px-3.5 py-2 flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-2">
+              <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">SQL0 ENGINE</span>
+              <span class="text-[11px] text-mut hidden sm:inline">Ctrl/⌘ + Enter to Submit &amp; Vet</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="formatSqlBtn" class="px-2.5 py-1 rounded-md elevated border text-xs text-sec hover:text-[var(--text-primary)] transition" title="Auto-format SQL">
+                Format
+              </button>
+              <button id="resetSqlBtn" class="px-2.5 py-1 rounded-md elevated border text-xs text-sec hover:text-[var(--text-primary)] transition" title="Reset editor">
+                Reset
+              </button>
+              <button id="runOnlyBtn" class="px-2.5 py-1 rounded-md elevated border text-xs font-medium text-sky-400 hover:bg-sky-500/10 transition flex items-center gap-1">
+                <i data-lucide="play" class="w-3 h-3"></i>
+                <span>Run</span>
+              </button>
+              <button id="submitVetBtn" class="px-3 py-1 rounded-md bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                <span>Submit &amp; Vet</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Table / Clause Chips -->
+          <div class="px-3.5 py-1.5 border-b hairline flex items-center gap-1.5 overflow-x-auto text-[11px] font-mono bg-[var(--bg-canvas)]">
+            <span class="text-mut shrink-0">Tables:</span>
+            <button class="quick-insert px-2 py-0.5 rounded elevated border text-sec hover:text-emerald-400 transition shrink-0" data-insert="employees">employees</button>
+            <button class="quick-insert px-2 py-0.5 rounded elevated border text-sec hover:text-emerald-400 transition shrink-0" data-insert="departments">departments</button>
+            <button class="quick-insert px-2 py-0.5 rounded elevated border text-sec hover:text-emerald-400 transition shrink-0" data-insert="customers">customers</button>
+            <button class="quick-insert px-2 py-0.5 rounded elevated border text-sec hover:text-emerald-400 transition shrink-0" data-insert="products">products</button>
+            <button class="quick-insert px-2 py-0.5 rounded elevated border text-sec hover:text-emerald-400 transition shrink-0" data-insert="orders">orders</button>
+          </div>
+
+          <!-- Editor Body -->
+          <div class="sql-editor-wrap panel border-b">
+            <div id="sqlGutter" class="sql-gutter">1</div>
+            <textarea id="sqlEditor" class="sql-textarea" spellcheck="false" placeholder="-- Write your SQL query here..."></textarea>
+          </div>
+
+          <!-- Output Tabs & Status Strip -->
+          <div class="panel border-b px-3.5 py-2 flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1">
+              <button data-outtab="feedback" class="out-tab-btn px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--bg-elevated)] text-[var(--text-primary)] border hairline flex items-center gap-1.5">
+                <i data-lucide="bot" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>Coach &amp; Verdict</span>
+              </button>
+              <button data-outtab="results" class="out-tab-btn px-2.5 py-1 rounded-md text-xs font-medium text-sec border border-transparent hover:text-[var(--text-primary)] flex items-center gap-1.5">
+                <i data-lucide="table" class="w-3.5 h-3.5"></i>
+                <span>Query Output</span>
+                <span id="resultCountPill" class="font-mono text-[10px] px-1.5 rounded bg-zinc-700/50 text-sec hidden">0</span>
+              </button>
+              <button data-outtab="trace" class="out-tab-btn px-2.5 py-1 rounded-md text-xs font-medium text-sec border border-transparent hover:text-[var(--text-primary)] flex items-center gap-1.5">
+                <i data-lucide="git-commit-horizontal" class="w-3.5 h-3.5"></i>
+                <span>Execution Trace</span>
+              </button>
+            </div>
+            <div id="execMetaText" class="font-mono text-[11px] text-mut">Ready</div>
+          </div>
+
+          <!-- Output Content Area -->
+          <div class="flex-1 overflow-auto p-4 bg-[var(--bg-canvas)] min-h-[220px]">
+            <div id="outpanel-feedback" class="space-y-3">
+              <div class="elevated border rounded-lg p-4 text-xs text-sec flex items-start gap-3">
+                <i data-lucide="terminal" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+                <div>
+                  <p class="font-medium text-[var(--text-primary)]">Write your SQL and click <span class="text-emerald-400 font-semibold">Submit &amp; Vet</span></p>
+                  <p class="mt-1 leading-relaxed">Our custom SQL engine will execute your query live, compare your output against the expected dataset, inspect your clauses for anti-patterns (like <code class="code-inline">= NULL</code>, <code class="code-inline">SELECT *</code>, or wrong JOIN types), and give targeted coaching advice.</p>
+                </div>
+              </div>
+            </div>
+            <div id="outpanel-results" class="hidden"></div>
+            <div id="outpanel-trace" class="hidden space-y-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: FREE SQL SANDBOX ==================== -->
+    <section id="view-sandbox" class="hidden flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg sm:text-xl font-semibold tracking-tight">SQL0 Free Sandbox</h1>
+          <p class="text-xs sm:text-sm text-sec mt-0.5">Experiment freely with CTEs, window functions, joins, subqueries, and set operations on the live 5-table database.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <select id="sandboxTemplateSelect" class="elevated border rounded-md px-2.5 py-1.5 text-xs font-mono text-[var(--text-primary)] outline-none">
+            <option value="">Load Starter Query...</option>
+            <option value="window">Window Functions: Rank Salaries by Dept</option>
+            <option value="cte">Chained CTE: Monthly Revenue &amp; MoM Growth</option>
+            <option value="antijoin">Anti-Join: Customers With Zero Orders</option>
+            <option value="pivot">CASE Pivot: Revenue by Category &amp; Status</option>
+            <option value="selfjoin">Self-Join: Employees Earning More Than Manager</option>
+          </select>
+          <button id="sandboxFormatBtn" class="px-2.5 py-1.5 rounded-md elevated border text-xs text-sec hover:text-[var(--text-primary)]">Format</button>
+          <button id="sandboxRunBtn" class="px-3.5 py-1.5 rounded-md bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold flex items-center gap-1.5">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+            <span>Run Query</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel border rounded-xl overflow-hidden">
+        <div class="sql-editor-wrap">
+          <div id="sandboxGutter" class="sql-gutter">1</div>
+          <textarea id="sandboxEditor" class="sql-textarea min-h-[210px]" spellcheck="false">-- Try any SQL query! Supports WITH CTEs, JOINs, GROUP BY, HAVING, Window Functions, Subqueries, UNION
+SELECT
+  d.dept_name,
+  e.full_name,
+  e.salary,
+  RANK() OVER (PARTITION BY d.dept_name ORDER BY e.salary DESC) AS dept_rank
+FROM employees e
+INNER JOIN departments d ON e.dept_id = d.dept_id
+ORDER BY d.dept_name, dept_rank;</textarea>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 panel border rounded-xl overflow-hidden flex flex-col">
+          <div class="px-4 py-2.5 border-b hairline flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-sec">Query Result</span>
+            <span id="sandboxStatus" class="font-mono text-[11px] text-mut">Click Run Query (Ctrl/⌘+Enter)</span>
+          </div>
+          <div id="sandboxResults" class="p-3 overflow-auto max-h-[420px]">
+            <p class="text-xs text-mut p-2">Run a query to inspect results.</p>
+          </div>
+        </div>
+        <div class="panel border rounded-xl overflow-hidden flex flex-col">
+          <div class="px-4 py-2.5 border-b hairline">
+            <span class="text-xs font-semibold uppercase tracking-wider text-sec">Logical Execution Trace</span>
+          </div>
+          <div id="sandboxTrace" class="p-3 space-y-2 overflow-auto max-h-[420px]">
+            <p class="text-xs text-mut p-1">Execution stages appear here after running a query.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: INTERACTIVE CHEAT SHEET ==================== -->
+    <section id="view-cheatsheet" class="hidden flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <h1 class="text-lg sm:text-xl font-semibold tracking-tight">Complete SQL Mastery Cheat Sheet</h1>
+          <p class="text-xs sm:text-sm text-sec mt-0.5">Synthesized from PostgreSQL docs, Use The Index Luke, Mode, and modern SQL interview standards. Click <strong>Try in Sandbox</strong> on any pattern to run it live.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="relative">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-mut absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+            <input id="cheatSearchInput" type="text" placeholder="Filter clauses, functions..." class="elevated border rounded-md pl-8 pr-3 py-1.5 text-xs outline-none focus:border-emerald-500 w-56" />
+          </div>
+          <select id="cheatCategoryFilter" class="elevated border rounded-md px-2.5 py-1.5 text-xs outline-none">
+            <option value="all">All Categories</option>
+            <option value="execution">Execution Order</option>
+            <option value="filtering">Filtering &amp; NULLs</option>
+            <option value="joins">JOINs &amp; Sets</option>
+            <option value="aggregation">Aggregation &amp; Pivots</option>
+            <option value="windows">Window Functions</option>
+            <option value="ctes">CTEs &amp; Subqueries</option>
+            <option value="performance">Indexing &amp; Tuning</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Visual SQL Logical Execution Order Pipeline -->
+      <div class="panel border rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
+            <i data-lucide="workflow" class="w-4 h-4"></i>
+            <span>SQL Logical Execution Order (Why Queries Fail or Succeed)</span>
+          </h2>
+          <a href="https://www.sql-practice.online/learn/sql-cheat-sheet" target="_blank" rel="noopener noreferrer" class="text-[11px] font-mono text-sky-400 hover:underline">Source: sql-practice.online ↗</a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-9 gap-2" id="executionOrderGrid"></div>
+      </div>
+
+      <!-- Cheat Sheet Cards Grid -->
+      <div id="cheatSheetGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== VIEW 4: SCHEMA EXPLORER ==================== -->
+    <section id="view-schema" class="hidden flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg sm:text-xl font-semibold tracking-tight">Live Database Schema Explorer</h1>
+          <p class="text-xs sm:text-sm text-sec mt-0.5">Inspect all 5 relational tables, primary/foreign key relationships, and full live rows powering every lesson and sandbox query.</p>
+        </div>
+        <div id="schemaTableTabs" class="flex items-center gap-1.5 flex-wrap"></div>
+      </div>
+
+      <!-- Relationship Map -->
+      <div class="panel border rounded-xl p-4">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-sec mb-3">Entity Relationships (Foreign Keys)</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs font-mono">
+          <div class="elevated border rounded-lg p-2.5 flex items-center justify-between">
+            <span class="text-sky-400">employees.dept_id</span>
+            <span class="text-mut">→</span>
+            <span class="text-emerald-400">departments.dept_id</span>
+          </div>
+          <div class="elevated border rounded-lg p-2.5 flex items-center justify-between">
+            <span class="text-sky-400">employees.manager_id</span>
+            <span class="text-mut">→</span>
+            <span class="text-amber-400">employees.emp_id</span>
+          </div>
+          <div class="elevated border rounded-lg p-2.5 flex items-center justify-between">
+            <span class="text-sky-400">orders.customer_id</span>
+            <span class="text-mut">→</span>
+            <span class="text-emerald-400">customers.customer_id</span>
+          </div>
+          <div class="elevated border rounded-lg p-2.5 flex items-center justify-between">
+            <span class="text-sky-400">orders.product_id / emp_id</span>
+            <span class="text-mut">→</span>
+            <span class="text-emerald-400">products / employees</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Table Metadata & Rows -->
+      <div class="panel border rounded-xl overflow-hidden">
+        <div class="px-4 py-3 border-b hairline flex items-center justify-between flex-wrap gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="table-2" class="w-4 h-4 text-emerald-400"></i>
+            <span id="activeSchemaName" class="font-mono text-sm font-semibold">employees</span>
+            <span id="activeSchemaMeta" class="text-xs text-mut"></span>
+          </div>
+          <button id="queryThisTableBtn" class="px-2.5 py-1 rounded-md elevated border text-xs font-medium text-emerald-400 hover:bg-emerald-500/10 transition">
+            Open in Sandbox →
+          </button>
+        </div>
+        <div id="schemaColumnsStrip" class="px-4 py-2.5 border-b hairline flex items-center gap-2 flex-wrap bg-[var(--bg-canvas)]"></div>
+        <div id="schemaDataTable" class="overflow-auto max-h-[460px]"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: SCOURED SQL WEBSITES HUB ==================== -->
+    <section id="view-resources" class="hidden flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h1 class="text-lg sm:text-xl font-semibold tracking-tight">Scoured SQL Websites &amp; Practice Platforms</h1>
+          <p class="text-xs sm:text-sm text-sec mt-0.5">Verified directory of the top interactive SQL tutorials, interview question banks, and performance guides across the web.</p>
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button data-rfilter="all" class="rfilter-btn px-2.5 py-1 rounded-md text-xs font-medium elevated border text-[var(--text-primary)]">All (11)</button>
+          <button data-rfilter="free" class="rfilter-btn px-2.5 py-1 rounded-md text-xs font-medium border border-transparent text-sec hover:text-[var(--text-primary)]">100% Free</button>
+          <button data-rfilter="interview" class="rfilter-btn px-2.5 py-1 rounded-md text-xs font-medium border border-transparent text-sec hover:text-[var(--text-primary)]">Interview Prep</button>
+          <button data-rfilter="deepdive" class="rfilter-btn px-2.5 py-1 rounded-md text-xs font-medium border border-transparent text-sec hover:text-[var(--text-primary)]">Deep Dive &amp; Tuning</button>
+        </div>
+      </div>
+
+      <div id="resourcesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+  </main>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. IN-MEMORY RELATIONAL DATABASE (5 TABLES)
+    // =========================================================================
+    const SCHEMA_META = {
+      departments: {
+        description: 'Company organizational units, office locations, and annual budgets.',
+        columns: [
+          { name: 'dept_id', type: 'INT', key: 'PK' },
+          { name: 'dept_name', type: 'VARCHAR' },
+          { name: 'location', type: 'VARCHAR' },
+          { name: 'budget', type: 'INT' }
+        ]
+      },
+      employees: {
+        description: 'Employee directory with self-referencing manager_id and nullable bonus.',
+        columns: [
+          { name: 'emp_id', type: 'INT', key: 'PK' },
+          { name: 'full_name', type: 'VARCHAR' },
+          { name: 'dept_id', type: 'INT', key: 'FK' },
+          { name: 'manager_id', type: 'INT', key: 'FK (nullable)' },
+          { name: 'role', type: 'VARCHAR' },
+          { name: 'salary', type: 'INT' },
+          { name: 'hire_date', type: 'DATE' },
+          { name: 'bonus', type: 'INT (nullable)' }
+        ]
+      },
+      customers: {
+        description: 'B2B/B2C accounts across 5 countries (includes inactive accounts with 0 orders).',
+        columns: [
+          { name: 'customer_id', type: 'INT', key: 'PK' },
+          { name: 'name', type: 'VARCHAR' },
+          { name: 'city', type: 'VARCHAR' },
+          { name: 'country', type: 'VARCHAR' },
+          { name: 'tier', type: 'VARCHAR' },
+          { name: 'signup_date', type: 'DATE' }
+        ]
+      },
+      products: {
+        description: 'Product catalog spanning Cloud, Analytics, Security, and Hardware.',
+        columns: [
+          { name: 'product_id', type: 'INT', key: 'PK' },
+          { name: 'product_name', type: 'VARCHAR' },
+          { name: 'category', type: 'VARCHAR' },
+          { name: 'price', type: 'DECIMAL' },
+          { name: 'stock_qty', type: 'INT' }
+        ]
+      },
+      orders: {
+        description: 'Sales transactions linking customers, products, and account managers.',
+        columns: [
+          { name: 'order_id', type: 'INT', key: 'PK' },
+          { name: 'customer_id', type: 'INT', key: 'FK' },
+          { name: 'product_id', type: 'INT', key: 'FK' },
+          { name: 'emp_id', type: 'INT', key: 'FK' },
+          { name: 'quantity', type: 'INT' },
+          { name: 'unit_price', type: 'DECIMAL' },
+          { name: 'order_date', type: 'DATE' },
+          { name: 'status', type: 'VARCHAR' }
+        ]
+      }
+    };
+
+    const DATABASE = {
+      departments: [
+        { dept_id: 1, dept_name: 'Engineering', location: 'Bengaluru', budget: 1200000 },
+        { dept_id: 2, dept_name: 'Product', location: 'Mumbai', budget: 650000 },
+        { dept_id: 3, dept_name: 'Sales', location: 'London', budget: 900000 },
+        { dept_id: 4, dept_name: 'Marketing', location: 'New York', budget: 500000 },
+        { dept_id: 5, dept_name: 'Operations', location: 'Singapore', budget: 450000 }
+      ],
+      employees: [
+        { emp_id: 101, full_name: 'Aarav Mehta', dept_id: 1, manager_id: null, role: 'VP Engineering', salary: 165000, hire_date: '2021-03-15', bonus: 25000 },
+        { emp_id: 102, full_name: 'Priya Nair', dept_id: 1, manager_id: 101, role: 'Staff Engineer', salary: 145000, hire_date: '2022-01-10', bonus: 18000 },
+        { emp_id: 103, full_name: 'Rohan Kulkarni', dept_id: 1, manager_id: 102, role: 'Senior Engineer', salary: 120000, hire_date: '2023-06-01', bonus: 10000 },
+        { emp_id: 104, full_name: 'Elena Rostova', dept_id: 1, manager_id: 102, role: 'Data Engineer', salary: 128000, hire_date: '2023-09-12', bonus: null },
+        { emp_id: 105, full_name: 'Marcus Vance', dept_id: 2, manager_id: 101, role: 'Head of Product', salary: 150000, hire_date: '2021-11-01', bonus: 20000 },
+        { emp_id: 106, full_name: 'Ananya Deshmukh', dept_id: 2, manager_id: 105, role: 'Senior PM', salary: 132000, hire_date: '2022-08-20', bonus: 12000 },
+        { emp_id: 107, full_name: 'Liam OConnor', dept_id: 3, manager_id: 101, role: 'Sales Director', salary: 140000, hire_date: '2022-02-14', bonus: 22000 },
+        { emp_id: 108, full_name: 'Sofia Chen', dept_id: 3, manager_id: 107, role: 'Account Executive', salary: 148000, hire_date: '2023-04-03', bonus: 15000 },
+        { emp_id: 109, full_name: 'Kabir Sharma', dept_id: 3, manager_id: 107, role: 'Account Executive', salary: 98000, hire_date: '2024-01-15', bonus: null },
+        { emp_id: 110, full_name: 'Chloe Dupont', dept_id: 4, manager_id: 105, role: 'Growth Lead', salary: 115000, hire_date: '2023-02-28', bonus: 9000 },
+        { emp_id: 111, full_name: 'Dev Patel', dept_id: 4, manager_id: 110, role: 'Content Analyst', salary: 84000, hire_date: '2024-07-01', bonus: null },
+        { emp_id: 112, full_name: 'Hannah Kim', dept_id: 5, manager_id: 101, role: 'Ops Manager', salary: 110000, hire_date: '2022-05-19', bonus: 8000 },
+        { emp_id: 113, full_name: 'Noah Brooks', dept_id: 5, manager_id: 112, role: 'Supply Analyst', salary: 88000, hire_date: '2024-03-11', bonus: 4000 },
+        { emp_id: 114, full_name: 'Meera Iyer', dept_id: 1, manager_id: 102, role: 'ML Engineer', salary: 152000, hire_date: '2022-10-05', bonus: 16000 }
+      ],
+      customers: [
+        { customer_id: 1, name: 'Vertex Labs', city: 'Mumbai', country: 'India', tier: 'Enterprise', signup_date: '2024-01-12' },
+        { customer_id: 2, name: 'Northstar Retail', city: 'New York', country: 'USA', tier: 'Enterprise', signup_date: '2024-02-18' },
+        { customer_id: 3, name: 'Kestrel Freight', city: 'London', country: 'UK', tier: 'Growth', signup_date: '2024-03-05' },
+        { customer_id: 4, name: 'Helios Energy', city: 'Berlin', country: 'Germany', tier: 'Enterprise', signup_date: '2024-04-22' },
+        { customer_id: 5, name: 'Nimbus Bio', city: 'Bengaluru', country: 'India', tier: 'Growth', signup_date: '2024-05-14' },
+        { customer_id: 6, name: 'Meridian FinTech', city: 'Singapore', country: 'Singapore', tier: 'Enterprise', signup_date: '2024-06-09' },
+        { customer_id: 7, name: 'Cinder Studio', city: 'Austin', country: 'USA', tier: 'Starter', signup_date: '2024-07-19' },
+        { customer_id: 8, name: 'Cobalt Health', city: 'London', country: 'UK', tier: 'Growth', signup_date: '2024-08-30' },
+        { customer_id: 9, name: 'Solstice Foods', city: 'Pune', country: 'India', tier: 'Starter', signup_date: '2024-10-02' },
+        { customer_id: 10, name: 'Vanguard Auto', city: 'Munich', country: 'Germany', tier: 'Enterprise', signup_date: '2024-11-11' },
+        { customer_id: 11, name: 'Aurora Media', city: 'San Francisco', country: 'USA', tier: 'Starter', signup_date: '2025-01-08' },
+        { customer_id: 12, name: 'Orchid Logistics', city: 'Singapore', country: 'Singapore', tier: 'Growth', signup_date: '2025-02-15' }
+      ],
+      products: [
+        { product_id: 201, product_name: 'CloudSync Pro', category: 'Cloud', price: 1200, stock_qty: 999 },
+        { product_id: 202, product_name: 'DataPulse BI', category: 'Analytics', price: 950, stock_qty: 999 },
+        { product_id: 203, product_name: 'ZeroTrust Vault', category: 'Security', price: 1500, stock_qty: 500 },
+        { product_id: 204, product_name: 'EdgeNode X1', category: 'Hardware', price: 2400, stock_qty: 42 },
+        { product_id: 205, product_name: 'StreamFlow ETL', category: 'Analytics', price: 800, stock_qty: 999 },
+        { product_id: 206, product_name: 'ShieldAudit', category: 'Security', price: 650, stock_qty: 500 },
+        { product_id: 207, product_name: 'KubeScale Core', category: 'Cloud', price: 1800, stock_qty: 999 },
+        { product_id: 208, product_name: 'SensorHub Mini', category: 'Hardware', price: 450, stock_qty: 120 },
+        { product_id: 209, product_name: 'QueryOpt Studio', category: 'Analytics', price: 1100, stock_qty: 999 },
+        { product_id: 210, product_name: 'NetGuard Appliance', category: 'Hardware', price: 3200, stock_qty: 18 }
+      ],
+      orders: [
+        { order_id: 1001, customer_id: 1, product_id: 201, emp_id: 108, quantity: 3, unit_price: 1200, order_date: '2025-01-10', status: 'completed' },
+        { order_id: 1002, customer_id: 2, product_id: 204, emp_id: 108, quantity: 2, unit_price: 2400, order_date: '2025-01-18', status: 'completed' },
+        { order_id: 1003, customer_id: 3, product_id: 202, emp_id: 109, quantity: 4, unit_price: 950, order_date: '2025-01-25', status: 'completed' },
+        { order_id: 1004, customer_id: 4, product_id: 203, emp_id: 107, quantity: 2, unit_price: 1500, order_date: '2025-02-04', status: 'completed' },
+        { order_id: 1005, customer_id: 1, product_id: 202, emp_id: 108, quantity: 5, unit_price: 950, order_date: '2025-02-14', status: 'completed' },
+        { order_id: 1006, customer_id: 5, product_id: 205, emp_id: 109, quantity: 3, unit_price: 800, order_date: '2025-02-21', status: 'cancelled' },
+        { order_id: 1007, customer_id: 6, product_id: 207, emp_id: 107, quantity: 3, unit_price: 1800, order_date: '2025-03-02', status: 'completed' },
+        { order_id: 1008, customer_id: 2, product_id: 203, emp_id: 108, quantity: 2, unit_price: 1500, order_date: '2025-03-11', status: 'completed' },
+        { order_id: 1009, customer_id: 7, product_id: 208, emp_id: 109, quantity: 4, unit_price: 450, order_date: '2025-03-19', status: 'completed' },
+        { order_id: 1010, customer_id: 8, product_id: 206, emp_id: 109, quantity: 2, unit_price: 650, order_date: '2025-03-27', status: 'pending' },
+        { order_id: 1011, customer_id: 1, product_id: 207, emp_id: 108, quantity: 2, unit_price: 1800, order_date: '2025-04-05', status: 'completed' },
+        { order_id: 1012, customer_id: 4, product_id: 210, emp_id: 107, quantity: 1, unit_price: 3200, order_date: '2025-04-12', status: 'completed' },
+        { order_id: 1013, customer_id: 5, product_id: 201, emp_id: 109, quantity: 2, unit_price: 1200, order_date: '2025-04-20', status: 'completed' },
+        { order_id: 1014, customer_id: 6, product_id: 209, emp_id: 107, quantity: 4, unit_price: 1100, order_date: '2025-05-03', status: 'completed' },
+        { order_id: 1015, customer_id: 9, product_id: 208, emp_id: 109, quantity: 3, unit_price: 450, order_date: '2025-05-14', status: 'completed' },
+        { order_id: 1016, customer_id: 2, product_id: 207, emp_id: 108, quantity: 3, unit_price: 1800, order_date: '2025-05-22', status: 'completed' },
+        { order_id: 1017, customer_id: 3, product_id: 205, emp_id: 109, quantity: 5, unit_price: 800, order_date: '2025-06-01', status: 'completed' },
+        { order_id: 1018, customer_id: 10, product_id: 204, emp_id: 107, quantity: 3, unit_price: 2400, order_date: '2025-06-10', status: 'completed' },
+        { order_id: 1019, customer_id: 8, product_id: 202, emp_id: 109, quantity: 2, unit_price: 950, order_date: '2025-06-18', status: 'cancelled' },
+        { order_id: 1020, customer_id: 6, product_id: 203, emp_id: 107, quantity: 2, unit_price: 1500, order_date: '2025-06-25', status: 'completed' },
+        { order_id: 1021, customer_id: 4, product_id: 209, emp_id: 107, quantity: 3, unit_price: 1100, order_date: '2025-07-04', status: 'pending' },
+        { order_id: 1022, customer_id: 1, product_id: 203, emp_id: 108, quantity: 1, unit_price: 1500, order_date: '2025-07-11', status: 'completed' },
+        { order_id: 1023, customer_id: 10, product_id: 207, emp_id: 107, quantity: 2, unit_price: 1800, order_date: '2025-07-19', status: 'completed' },
+        { order_id: 1024, customer_id: 2, product_id: 202, emp_id: 108, quantity: 4, unit_price: 950, order_date: '2025-07-28', status: 'completed' }
+      ]
+    };
+
+    // =========================================================================
+    // 2. CUSTOM BUILT-IN SQL ENGINE ("SQL0") — PURE JAVASCRIPT
+    //    Lexer -> Recursive-Descent Parser -> Logical Execution Engine + Trace
+    // =========================================================================
+    const SQL0Engine = (() => {
+      const KEYWORDS = new Set([
+        'SELECT', 'DISTINCT', 'FROM', 'WHERE', 'AS', 'AND', 'OR', 'NOT',
+        'IN', 'BETWEEN', 'LIKE', 'ILIKE', 'IS', 'NULL', 'TRUE', 'FALSE',
+        'JOIN', 'INNER', 'LEFT', 'RIGHT', 'FULL', 'OUTER', 'CROSS', 'ON',
+        'GROUP', 'BY', 'HAVING', 'ORDER', 'ASC', 'DESC', 'NULLS', 'FIRST', 'LAST',
+        'LIMIT', 'OFFSET', 'WITH', 'UNION', 'ALL', 'INTERSECT', 'EXCEPT',
+        'CASE', 'WHEN', 'THEN', 'ELSE', 'END', 'OVER', 'PARTITION', 'EXISTS', 'CAST'
+      ]);
+
+      const AGG_FUNCS = new Set(['COUNT', 'SUM', 'AVG', 'MIN', 'MAX']);
+      const WIN_ONLY_FUNCS = new Set(['ROW_NUMBER', 'RANK', 'DENSE_RANK', 'LAG', 'LEAD']);
+
+      // --- TOKENIZER ---
+      function tokenize(sql) {
+        const tokens = [];
+        let i = 0;
+        const len = sql.length;
+
+        while (i < len) {
+          const ch = sql[i];
+          if (/\s/.test(ch)) { i++; continue; }
+
+          // Line comment --
+          if (ch === '-' && sql[i + 1] === '-') {
+            i += 2;
+            while (i < len && sql[i] !== '\n') i++;
+            continue;
+          }
+          // Block comment /* ... */
+          if (ch === '/' && sql[i + 1] === '*') {
+            i += 2;
+            while (i < len && !(sql[i] === '*' && sql[i + 1] === '/')) i++;
+            i += 2;
+            continue;
+          }
+          // Single-quoted string
+          if (ch === "'") {
+            let str = '';
+            i++;
+            while (i < len) {
+              if (sql[i] === "'" && sql[i + 1] === "'") { str += "'"; i += 2; }
+              else if (sql[i] === "'") { i++; break; }
+              else { str += sql[i++]; }
+            }
+            tokens.push({ type: 'STRING', value: str });
+            continue;
+          }
+          // Double-quoted identifier
+          if (ch === '"') {
+            let id = '';
+            i++;
+            while (i < len && sql[i] !== '"') id += sql[i++];
+            i++;
+            tokens.push({ type: 'IDENT', value: id });
+            continue;
+          }
+          // Numbers
+          if (/[0-9]/.test(ch) || (ch === '.' && /[0-9]/.test(sql[i + 1] || ''))) {
+            let num = '';
+            while (i < len && /[0-9.]/.test(sql[i])) num += sql[i++];
+            tokens.push({ type: 'NUMBER', value: Number(num) });
+            continue;
+          }
+          // Two-char operators
+          const two = sql.slice(i, i + 2);
+          if (['!=', '<>', '<=', '>=', '||'].includes(two)) {
+            tokens.push({ type: 'OP', value: two });
+            i += 2;
+            continue;
+          }
+          // Single-char operators & punctuation
+          if ('=<>+-*/%(),.;'.includes(ch)) {
+            if (ch === ';') { tokens.push({ type: 'SEMI', value: ';' }); }
+            else if ('(),.'.includes(ch)) { tokens.push({ type: 'PUNCT', value: ch }); }
+            else { tokens.push({ type: 'OP', value: ch }); }
+            i++;
+            continue;
+          }
+          // Identifiers & Keywords
+          if (/[A-Za-z_]/.test(ch)) {
+            let word = '';
+            while (i < len && /[A-Za-z0-9_]/.test(sql[i])) word += sql[i++];
+            const upper = word.toUpperCase();
+            if (KEYWORDS.has(upper)) {
+              tokens.push({ type: 'KW', value: upper, raw: word });
+            } else {
+              tokens.push({ type: 'IDENT', value: word });
+            }
+            continue;
+          }
+          throw new Error(`Unexpected character '${ch}' at position ${i + 1}`);
+        }
+        tokens.push({ type: 'EOF', value: '' });
+        return tokens;
+      }
+
+      // --- PARSER ---
+      function parse(sql) {
+        const tokens = tokenize(sql);
+        let pos = 0;
+
+        const peek = (offset = 0) => tokens[pos + offset] || { type: 'EOF', value: '' };
+        const consume = () => tokens[pos++];
+        const isKW = (kw, offset = 0) => peek(offset).type === 'KW' && peek(offset).value === kw;
+        const isPunct = (p, offset = 0) => peek(offset).type === 'PUNCT' && peek(offset).value === p;
+        const isOp = (o, offset = 0) => peek(offset).type === 'OP' && peek(offset).value === o;
+
+        function expectKW(kw) {
+          if (!isKW(kw)) {
+            const got = peek().value || 'end of query';
+            throw new Error(`Syntax error: expected '${kw}', but found '${got}'.`);
+          }
+          return consume();
+        }
+        function expectPunct(p) {
+          if (!isPunct(p)) {
+            const got = peek().value || 'end of query';
+            throw new Error(`Syntax error: expected '${p}', but found '${got}'.`);
+          }
+          return consume();
+        }
+        function parseIdent() {
+          const t = peek();
+          if (t.type === 'IDENT') { consume(); return t.value; }
+          if (t.type === 'KW' && !['FROM', 'WHERE', 'GROUP', 'HAVING', 'ORDER', 'LIMIT', 'OFFSET', 'JOIN', 'INNER', 'LEFT', 'RIGHT', 'FULL', 'CROSS', 'ON', 'UNION', 'INTERSECT', 'EXCEPT', 'SELECT', 'AS', 'AND', 'OR', 'THEN', 'ELSE', 'END', 'WHEN'].includes(t.value)) {
+            consume(); return t.raw || t.value;
+          }
+          throw new Error(`Syntax error: expected identifier, found '${t.value || 'EOF'}'.`);
+        }
+
+        function parseStatement() {
+          let ctes = [];
+          if (isKW('WITH')) {
+            consume();
+            do {
+              const name = parseIdent();
+              expectKW('AS');
+              expectPunct('(');
+              const query = parseSetQuery();
+              expectPunct(')');
+              ctes.push({ name, query });
+            } while (isPunct(',') && consume());
+          }
+          const query = parseSetQuery();
+          while (peek().type === 'SEMI') consume();
+          if (peek().type !== 'EOF') {
+            throw new Error(`Unexpected token '${peek().value}' after end of query. Check clause ordering: SELECT → FROM → JOIN → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT.`);
+          }
+          return { type: 'STATEMENT', ctes, query };
+        }
+
+        function parseSetQuery() {
+          let left = parseSelect();
+          while (isKW('UNION') || isKW('INTERSECT') || isKW('EXCEPT')) {
+            const op = consume().value;
+            let all = false;
+            if (op === 'UNION' && isKW('ALL')) { consume(); all = true; }
+            const right = parseSelect();
+            left = { type: 'SET_OP', op, all, left, right };
+          }
+          return left;
+        }
+
+        function parseSelect() {
+          expectKW('SELECT');
+          let distinct = false;
+          if (isKW('DISTINCT')) { consume(); distinct = true; }
+
+          const columns = [];
+          do {
+            if (isOp('*')) {
+              consume();
+              columns.push({ type: 'STAR', table: null });
+            } else if (peek().type === 'IDENT' && isPunct('.', 1) && isOp('*', 2)) {
+              const tbl = consume().value;
+              consume(); consume();
+              columns.push({ type: 'STAR', table: tbl });
+            } else {
+              const expr = parseExpr();
+              let alias = null;
+              if (isKW('AS')) {
+                consume();
+                alias = parseIdent();
+              } else if (peek().type === 'IDENT') {
+                alias = consume().value;
+              }
+              columns.push({ type: 'COL', expr, alias });
+            }
+          } while (isPunct(',') && consume());
+
+          let from = null;
+          const joins = [];
+          if (isKW('FROM')) {
+            consume();
+            from = parseTableRef();
+            while (isKW('JOIN') || isKW('INNER') || isKW('LEFT') || isKW('RIGHT') || isKW('FULL') || isKW('CROSS')) {
+              let joinType = 'INNER';
+              if (isKW('INNER')) { consume(); expectKW('JOIN'); joinType = 'INNER'; }
+              else if (isKW('LEFT')) { consume(); if (isKW('OUTER')) consume(); expectKW('JOIN'); joinType = 'LEFT'; }
+              else if (isKW('RIGHT')) { consume(); if (isKW('OUTER')) consume(); expectKW('JOIN'); joinType = 'RIGHT'; }
+              else if (isKW('FULL')) { consume(); if (isKW('OUTER')) consume(); expectKW('JOIN'); joinType = 'FULL'; }
+              else if (isKW('CROSS')) { consume(); expectKW('JOIN'); joinType = 'CROSS'; }
+              else { consume(); joinType = 'INNER'; }
+
+              const table = parseTableRef();
+              let on = null;
+              if (joinType !== 'CROSS') {
+                expectKW('ON');
+                on = parseExpr();
+              }
+              joins.push({ joinType, table, on });
+            }
+          }
+
+          let where = null;
+          if (isKW('WHERE')) { consume(); where = parseExpr(); }
+
+          let groupBy = null;
+          if (isKW('GROUP')) {
+            consume(); expectKW('BY');
+            groupBy = [];
+            do { groupBy.push(parseExpr()); } while (isPunct(',') && consume());
+          }
+
+          let having = null;
+          if (isKW('HAVING')) { consume(); having = parseExpr(); }
+
+          let orderBy = null;
+          if (isKW('ORDER')) {
+            consume(); expectKW('BY');
+            orderBy = [];
+            do {
+              const expr = parseExpr();
+              let dir = 'ASC';
+              if (isKW('ASC')) { consume(); dir = 'ASC'; }
+              else if (isKW('DESC')) { consume(); dir = 'DESC'; }
+              let nulls = null;
+              if (isKW('NULLS')) {
+                consume();
+                if (isKW('FIRST')) { consume(); nulls = 'FIRST'; }
+                else if (isKW('LAST')) { consume(); nulls = 'LAST'; }
+              }
+              orderBy.push({ expr, dir, nulls });
+            } while (isPunct(',') && consume());
+          }
+
+          let limit = null;
+          let offset = 0;
+          if (isKW('LIMIT')) {
+            consume();
+            const n = consume();
+            if (n.type !== 'NUMBER') throw new Error(`LIMIT expects a number, got '${n.value}'.`);
+            limit = n.value;
+          }
+          if (isKW('OFFSET')) {
+            consume();
+            const m = consume();
+            if (m.type !== 'NUMBER') throw new Error(`OFFSET expects a number, got '${m.value}'.`);
+            offset = m.value;
+          }
+
+          return { type: 'SELECT', distinct, columns, from, joins, where, groupBy, having, orderBy, limit, offset };
+        }
+
+        function parseTableRef() {
+          let source;
+          if (isPunct('(')) {
+            consume();
+            const subquery = parseSetQuery();
+            expectPunct(')');
+            source = { type: 'SUBQUERY_TABLE', query: subquery };
+          } else {
+            const name = parseIdent();
+            source = { type: 'TABLE', name };
+          }
+          let alias = null;
+          if (isKW('AS')) { consume(); alias = parseIdent(); }
+          else if (peek().type === 'IDENT') { alias = consume().value; }
+          return { ...source, alias: alias || (source.type === 'TABLE' ? source.name : '__subq') };
+        }
+
+        // Expressions
+        function parseExpr() { return parseOr(); }
+        function parseOr() {
+          let left = parseAnd();
+          while (isKW('OR')) { consume(); left = { type: 'BINOP', op: 'OR', left, right: parseAnd() }; }
+          return left;
+        }
+        function parseAnd() {
+          let left = parseNot();
+          while (isKW('AND')) { consume(); left = { type: 'BINOP', op: 'AND', left, right: parseNot() }; }
+          return left;
+        }
+        function parseNot() {
+          if (isKW('NOT')) { consume(); return { type: 'UNARY', op: 'NOT', expr: parseNot() }; }
+          return parseComparison();
+        }
+        function parseComparison() {
+          let left = parseAdditive();
+
+          // IS [NOT] NULL
+          if (isKW('IS')) {
+            consume();
+            let negated = false;
+            if (isKW('NOT')) { consume(); negated = true; }
+            expectKW('NULL');
+            return { type: 'IS_NULL', expr: left, negated };
+          }
+
+          // [NOT] IN / BETWEEN / LIKE / ILIKE
+          let negated = false;
+          if (isKW('NOT') && (isKW('IN', 1) || isKW('BETWEEN', 1) || isKW('LIKE', 1) || isKW('ILIKE', 1))) {
+            consume(); negated = true;
+          }
+
+          if (isKW('IN')) {
+            consume();
+            expectPunct('(');
+            if (isKW('SELECT') || isKW('WITH')) {
+              const subquery = parseSetQuery();
+              expectPunct(')');
+              return { type: 'IN_SUBQUERY', expr: left, subquery, negated };
+            }
+            const list = [];
+            do { list.push(parseExpr()); } while (isPunct(',') && consume());
+            expectPunct(')');
+            return { type: 'IN_LIST', expr: left, list, negated };
+          }
+
+          if (isKW('BETWEEN')) {
+            consume();
+            const low = parseAdditive();
+            expectKW('AND');
+            const high = parseAdditive();
+            return { type: 'BETWEEN', expr: left, low, high, negated };
+          }
+
+          if (isKW('LIKE') || isKW('ILIKE')) {
+            const op = consume().value;
+            const pattern = parseAdditive();
+            return { type: 'LIKE', expr: left, pattern, caseInsensitive: op === 'ILIKE', negated };
+          }
+
+          if (peek().type === 'OP' && ['=', '!=', '<>', '<', '<=', '>', '>='].includes(peek().value)) {
+            const op = consume().value;
+            const right = parseAdditive();
+            return { type: 'BINOP', op: op === '<>' ? '!=' : op, left, right };
+          }
+
+          return left;
+        }
+        function parseAdditive() {
+          let left = parseMultiplicative();
+          while (peek().type === 'OP' && ['+', '-', '||'].includes(peek().value)) {
+            const op = consume().value;
+            left = { type: 'BINOP', op, left, right: parseMultiplicative() };
+          }
+          return left;
+        }
+        function parseMultiplicative() {
+          let left = parseUnary();
+          while (peek().type === 'OP' && ['*', '/', '%'].includes(peek().value)) {
+            const op = consume().value;
+            left = { type: 'BINOP', op, left, right: parseUnary() };
+          }
+          return left;
+        }
+        function parseUnary() {
+          if (isOp('-')) { consume(); return { type: 'UNARY', op: '-', expr: parseUnary() }; }
+          if (isOp('+')) { consume(); return parseUnary(); }
+          return parsePrimary();
+        }
+        function parsePrimary() {
+          const t = peek();
+
+          if (t.type === 'NUMBER') { consume(); return { type: 'LITERAL', value: t.value }; }
+          if (t.type === 'STRING') { consume(); return { type: 'LITERAL', value: t.value }; }
+          if (isKW('NULL')) { consume(); return { type: 'LITERAL', value: null }; }
+          if (isKW('TRUE')) { consume(); return { type: 'LITERAL', value: true }; }
+          if (isKW('FALSE')) { consume(); return { type: 'LITERAL', value: false }; }
+
+          // EXISTS (SELECT ...)
+          if (isKW('EXISTS')) {
+            consume(); expectPunct('(');
+            const subquery = parseSetQuery();
+            expectPunct(')');
+            return { type: 'EXISTS', subquery };
+          }
+
+          // CASE WHEN ... THEN ... ELSE ... END
+          if (isKW('CASE')) {
+            consume();
+            let baseExpr = null;
+            if (!isKW('WHEN')) baseExpr = parseExpr();
+            const branches = [];
+            while (isKW('WHEN')) {
+              consume();
+              const cond = parseExpr();
+              expectKW('THEN');
+              const result = parseExpr();
+              branches.push({ cond, result });
+            }
+            let elseExpr = null;
+            if (isKW('ELSE')) { consume(); elseExpr = parseExpr(); }
+            expectKW('END');
+            return { type: 'CASE', baseExpr, branches, elseExpr };
+          }
+
+          // CAST(expr AS type)
+          if (isKW('CAST')) {
+            consume(); expectPunct('(');
+            const expr = parseExpr();
+            expectKW('AS');
+            const targetType = parseIdent();
+            expectPunct(')');
+            return { type: 'FUNC', name: 'CAST', args: [expr, { type: 'LITERAL', value: targetType.toUpperCase() }], distinct: false, over: null };
+          }
+
+          // Parenthesized expression or scalar subquery
+          if (isPunct('(')) {
+            consume();
+            if (isKW('SELECT') || isKW('WITH')) {
+              const subquery = parseSetQuery();
+              expectPunct(')');
+              return { type: 'SCALAR_SUBQUERY', subquery };
+            }
+            const expr = parseExpr();
+            expectPunct(')');
+            return expr;
+          }
+
+          // Function call or column reference
+          if (t.type === 'IDENT' || (t.type === 'KW' && isPunct('(', 1))) {
+            const name = consume().value;
+            if (isPunct('(')) {
+              consume();
+              const upperName = name.toUpperCase();
+              let distinct = false;
+              const args = [];
+              if (!isPunct(')')) {
+                if (isOp('*')) {
+                  consume();
+                  args.push({ type: 'STAR_ARG' });
+                } else {
+                  if (isKW('DISTINCT')) { consume(); distinct = true; }
+                  do { args.push(parseExpr()); } while (isPunct(',') && consume());
+                }
+              }
+              expectPunct(')');
+
+              // Optional OVER (...) window specification
+              let over = null;
+              if (isKW('OVER')) {
+                consume(); expectPunct('(');
+                let partitionBy = [];
+                let orderBy = [];
+                if (isKW('PARTITION')) {
+                  consume(); expectKW('BY');
+                  do { partitionBy.push(parseExpr()); } while (isPunct(',') && consume());
+                }
+                if (isKW('ORDER')) {
+                  consume(); expectKW('BY');
+                  do {
+                    const expr = parseExpr();
+                    let dir = 'ASC';
+                    if (isKW('ASC')) { consume(); dir = 'ASC'; }
+                    else if (isKW('DESC')) { consume(); dir = 'DESC'; }
+                    orderBy.push({ expr, dir });
+                  } while (isPunct(',') && consume());
+                }
+                expectPunct(')');
+                over = { partitionBy, orderBy };
+              }
+              return { type: 'FUNC', name: upperName, args, distinct, over };
+            }
+
+            if (isPunct('.')) {
+              consume();
+              const col = parseIdent();
+              return { type: 'COLUMN', table: name, name: col };
+            }
+            return { type: 'COLUMN', table: null, name };
+          }
+
+          throw new Error(`Unexpected token '${t.value || 'EOF'}' in expression.`);
+        }
+
+        return parseStatement();
+      }
+
+      // --- AST HELPERS ---
+      function containsAggregate(node) {
+        if (!node || typeof node !== 'object') return false;
+        if (node.type === 'FUNC' && AGG_FUNCS.has(node.name) && !node.over) return true;
+        if (node.type === 'SCALAR_SUBQUERY' || node.type === 'EXISTS' || node.type === 'IN_SUBQUERY') return false;
+        return Object.values(node).some(v => Array.isArray(v) ? v.some(containsAggregate) : containsAggregate(v));
+      }
+
+      function containsWindow(node) {
+        if (!node || typeof node !== 'object') return false;
+        if (node.type === 'FUNC' && (node.over || WIN_ONLY_FUNCS.has(node.name))) return true;
+        if (node.type === 'SCALAR_SUBQUERY' || node.type === 'EXISTS' || node.type === 'IN_SUBQUERY') return false;
+        return Object.values(node).some(v => Array.isArray(v) ? v.some(containsWindow) : containsWindow(v));
+      }
+
+      function defaultColName(expr) {
+        if (expr.type === 'COLUMN') return expr.name;
+        if (expr.type === 'FUNC') return expr.name.toLowerCase();
+        return 'expr';
+      }
+
+      // --- EXECUTION ENGINE ---
+      function compareVals(a, b) {
+        if (a === null || a === undefined) return (b === null || b === undefined) ? 0 : 1;
+        if (b === null || b === undefined) return -1;
+        if (typeof a === 'number' && typeof b === 'number') return a - b;
+        return String(a).localeCompare(String(b));
+      }
+
+      function likeMatch(val, pattern, caseInsensitive) {
+        if (val === null || val === undefined || pattern === null || pattern === undefined) return null;
+        const escaped = String(pattern).replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/%/g, '.*').replace(/_/g, '.');
+        const re = new RegExp(`^${escaped}$`, caseInsensitive ? 'i' : '');
+        return re.test(String(val));
+      }
+
+      function evalScalarFunc(name, args) {
+        const a0 = args[0], a1 = args[1], a2 = args[2];
+        switch (name) {
+          case 'UPPER': return a0 == null ? null : String(a0).toUpperCase();
+          case 'LOWER': return a0 == null ? null : String(a0).toLowerCase();
+          case 'LENGTH': case 'LEN': return a0 == null ? null : String(a0).length;
+          case 'TRIM': return a0 == null ? null : String(a0).trim();
+          case 'SUBSTR': case 'SUBSTRING': {
+            if (a0 == null) return null;
+            const s = String(a0);
+            const start = Math.max(0, Number(a1) - 1);
+            return a2 !== undefined ? s.substr(start, Number(a2)) : s.substr(start);
+          }
+          case 'CONCAT': return args.map(x => x == null ? '' : String(x)).join('');
+          case 'COALESCE': case 'IFNULL': {
+            for (const x of args) if (x !== null && x !== undefined) return x;
+            return null;
+          }
+          case 'NULLIF': return a0 === a1 ? null : a0;
+          case 'ROUND': {
+            if (a0 == null || isNaN(Number(a0))) return null;
+            const d = a1 !== undefined ? Number(a1) : 0;
+            const f = Math.pow(10, d);
+            return Math.round(Number(a0) * f) / f;
+          }
+          case 'ABS': return a0 == null ? null : Math.abs(Number(a0));
+          case 'FLOOR': return a0 == null ? null : Math.floor(Number(a0));
+          case 'CEIL': case 'CEILING': return a0 == null ? null : Math.ceil(Number(a0));
+          case 'YEAR': return a0 == null ? null : Number(String(a0).slice(0, 4));
+          case 'MONTH': return a0 == null ? null : Number(String(a0).slice(5, 7));
+          case 'DAY': return a0 == null ? null : Number(String(a0).slice(8, 10));
+          case 'DATE_TRUNC': {
+            if (a1 == null) return null;
+            const unit = String(a0).toLowerCase();
+            const d = String(a1);
+            if (unit === 'month') return d.slice(0, 7) + '-01';
+            if (unit === 'year') return d.slice(0, 4) + '-01-01';
+            return d;
+          }
+          case 'STRFTIME': {
+            if (a1 == null) return null;
+            const fmt = String(a0);
+            const d = String(a1);
+            if (fmt === '%Y-%m') return d.slice(0, 7);
+            if (fmt === '%Y') return d.slice(0, 4);
+            return d;
+          }
+          case 'CAST': {
+            if (a0 == null) return null;
+            const t = String(a1).toUpperCase();
+            if (['INT', 'INTEGER', 'NUMERIC', 'FLOAT', 'DECIMAL', 'REAL'].includes(t)) return Number(a0);
+            return String(a0);
+          }
+          default:
+            throw new Error(`Unknown SQL function '${name}()'.`);
+        }
+      }
+
+      function execute(sql, customDb = DATABASE) {
+        const startTime = performance.now();
+        const ast = parse(sql);
+        const trace = [];
+        const envTables = {};
+        for (const [k, v] of Object.entries(customDb)) {
+          envTables[k.toLowerCase()] = v;
+        }
+
+        // Execute CTEs sequentially
+        for (const cte of ast.ctes) {
+          const res = execSetQuery(cte.query, envTables, null, null);
+          envTables[cte.name.toLowerCase()] = res.rows;
+          trace.push({
+            step: trace.length + 1,
+            clause: `WITH ${cte.name}`,
+            rowsIn: '-',
+            rowsOut: res.rows.length,
+            detail: `Materialized CTE '${cte.name}' with ${res.rows.length} rows and ${res.columns.length} columns.`
+          });
+        }
+
+        const result = execSetQuery(ast.query, envTables, trace, null);
+        const elapsedMs = Math.max(0.1, Number((performance.now() - startTime).toFixed(2)));
+        return { ...result, trace, elapsedMs, ast };
+      }
+
+      function execSetQuery(node, envTables, trace, outerRow) {
+        if (node.type === 'SELECT') return execSelect(node, envTables, trace, outerRow);
+        if (node.type === 'SET_OP') {
+          const left = execSetQuery(node.left, envTables, trace, outerRow);
+          const right = execSetQuery(node.right, envTables, null, outerRow);
+          const cols = left.columns;
+          const mapRight = right.rows.map(r => {
+            const nr = {};
+            cols.forEach((c, idx) => { nr[c] = r[right.columns[idx]]; });
+            return nr;
+          });
+
+          let rows = [];
+          const keyOf = r => JSON.stringify(cols.map(c => r[c]));
+          if (node.op === 'UNION') {
+            if (node.all) {
+              rows = [...left.rows, ...mapRight];
+            } else {
+              const seen = new Set();
+              for (const r of [...left.rows, ...mapRight]) {
+                const k = keyOf(r);
+                if (!seen.has(k)) { seen.add(k); rows.push(r); }
+              }
+            }
+          } else if (node.op === 'INTERSECT') {
+            const rightSet = new Set(mapRight.map(keyOf));
+            const seen = new Set();
+            for (const r of left.rows) {
+              const k = keyOf(r);
+              if (rightSet.has(k) && !seen.has(k)) { seen.add(k); rows.push(r); }
+            }
+          } else if (node.op === 'EXCEPT') {
+            const rightSet = new Set(mapRight.map(keyOf));
+            const seen = new Set();
+            for (const r of left.rows) {
+              const k = keyOf(r);
+              if (!rightSet.has(k) && !seen.has(k)) { seen.add(k); rows.push(r); }
+            }
+          }
+          if (trace) {
+            trace.push({
+              step: trace.length + 1,
+              clause: node.op + (node.all ? ' ALL' : ''),
+              rowsIn: `${left.rows.length} + ${right.rows.length}`,
+              rowsOut: rows.length,
+              detail: `Combined result sets using ${node.op}${node.all ? ' ALL' : ''}.`
+            });
+          }
+          return { columns: cols, rows };
+        }
+        throw new Error('Unsupported query node.');
+      }
+
+      function makeRowContext(alias, rawRow) {
+        const qualified = {};
+        const unqualified = {};
+        const aLower = alias.toLowerCase();
+        for (const [k, v] of Object.entries(rawRow)) {
+          qualified[`${aLower}.${k.toLowerCase()}`] = v;
+          unqualified[k.toLowerCase()] = v;
+        }
+        return { qualified, unqualified, tables: { [aLower]: rawRow } };
+      }
+
+      function mergeRowContexts(ctxA, ctxB) {
+        return {
+          qualified: { ...ctxA.qualified, ...ctxB.qualified },
+          unqualified: { ...ctxA.unqualified, ...ctxB.unqualified },
+          tables: { ...ctxA.tables, ...ctxB.tables }
+        };
+      }
+
+      function makeNullContext(alias, sampleCols) {
+        const raw = {};
+        sampleCols.forEach(c => { raw[c] = null; });
+        return makeRowContext(alias, raw);
+      }
+
+      function loadTableSource(tableRef, envTables, outerRow) {
+        if (tableRef.type === 'TABLE') {
+          const tbl = envTables[tableRef.name.toLowerCase()];
+          if (!tbl) {
+            const avail = Object.keys(envTables).join(', ');
+            throw new Error(`Table '${tableRef.name}' not found. Available tables: ${avail}.`);
+          }
+          const cols = tbl.length ? Object.keys(tbl[0]) : [];
+          return { rows: tbl.map(r => makeRowContext(tableRef.alias, r)), cols, alias: tableRef.alias };
+        }
+        if (tableRef.type === 'SUBQUERY_TABLE') {
+          const res = execSetQuery(tableRef.query, envTables, null, outerRow);
+          return { rows: res.rows.map(r => makeRowContext(tableRef.alias, r)), cols: res.columns, alias: tableRef.alias };
+        }
+        throw new Error('Unknown FROM source.');
+      }
+
+      function execSelect(node, envTables, trace, outerRow) {
+        const evalExpr = (expr, rowCtx, groupRows = null, winCache = null) => {
+          if (!expr) return null;
+
+          // Window function lookup
+          if (expr.type === 'FUNC' && (expr.over || WIN_ONLY_FUNCS.has(expr.name))) {
+            if (!winCache) throw new Error(`Window function '${expr.name}()' requires an OVER (...) clause in SELECT.`);
+            return winCache.get(expr);
+          }
+
+          // Aggregate function
+          if (expr.type === 'FUNC' && AGG_FUNCS.has(expr.name) && !expr.over) {
+            const rowsToAgg = groupRows || [rowCtx];
+            if (expr.name === 'COUNT') {
+              if (expr.args.length === 1 && expr.args[0].type === 'STAR_ARG') return rowsToAgg.length;
+              const vals = rowsToAgg.map(r => evalExpr(expr.args[0], r, null, null)).filter(v => v !== null && v !== undefined);
+              if (expr.distinct) return new Set(vals.map(v => JSON.stringify(v))).size;
+              return vals.length;
+            }
+            const vals = rowsToAgg.map(r => evalExpr(expr.args[0], r, null, null)).filter(v => v !== null && v !== undefined);
+            if (vals.length === 0) return null;
+            if (expr.name === 'SUM') return vals.reduce((acc, v) => acc + Number(v), 0);
+            if (expr.name === 'AVG') return vals.reduce((acc, v) => acc + Number(v), 0) / vals.length;
+            if (expr.name === 'MIN') return vals.reduce((m, v) => compareVals(v, m) < 0 ? v : m, vals[0]);
+            if (expr.name === 'MAX') return vals.reduce((m, v) => compareVals(v, m) > 0 ? v : m, vals[0]);
+          }
+
+          switch (expr.type) {
+            case 'LITERAL': return expr.value;
+            case 'COLUMN': {
+              const colLower = expr.name.toLowerCase();
+              if (expr.table) {
+                const key = `${expr.table.toLowerCase()}.${colLower}`;
+                if (rowCtx && key in rowCtx.qualified) return rowCtx.qualified[key];
+                if (outerRow && key in outerRow.qualified) return outerRow.qualified[key];
+                throw new Error(`Column '${expr.table}.${expr.name}' not found.`);
+              }
+              if (rowCtx && colLower in rowCtx.unqualified) return rowCtx.unqualified[colLower];
+              if (rowCtx && rowCtx.aliases && colLower in rowCtx.aliases) return rowCtx.aliases[colLower];
+              if (outerRow && colLower in outerRow.unqualified) return outerRow.unqualified[colLower];
+              throw new Error(`Column '${expr.name}' not found. Check spelling or table aliases.`);
+            }
+            case 'UNARY': {
+              const v = evalExpr(expr.expr, rowCtx, groupRows, winCache);
+              if (expr.op === '-') return v == null ? null : -Number(v);
+              if (expr.op === 'NOT') return v == null ? null : !Boolean(v);
+              return v;
+            }
+            case 'BINOP': {
+              if (expr.op === 'AND') {
+                const l = evalExpr(expr.left, rowCtx, groupRows, winCache);
+                const r = evalExpr(expr.right, rowCtx, groupRows, winCache);
+                if (l === false || r === false) return false;
+                if (l === null || r === null) return null;
+                return Boolean(l && r);
+              }
+              if (expr.op === 'OR') {
+                const l = evalExpr(expr.left, rowCtx, groupRows, winCache);
+                const r = evalExpr(expr.right, rowCtx, groupRows, winCache);
+                if (l === true || r === true) return true;
+                if (l === null || r === null) return null;
+                return Boolean(l || r);
+              }
+              const l = evalExpr(expr.left, rowCtx, groupRows, winCache);
+              const r = evalExpr(expr.right, rowCtx, groupRows, winCache);
+              if (expr.op === '||') return (l == null || r == null) ? null : String(l) + String(r);
+              if (l === null || l === undefined || r === null || r === undefined) return null; // SQL 3VL!
+              switch (expr.op) {
+                case '=': return l == r && String(l) === String(r);
+                case '!=': return !(l == r && String(l) === String(r));
+                case '<': return compareVals(l, r) < 0;
+                case '<=': return compareVals(l, r) <= 0;
+                case '>': return compareVals(l, r) > 0;
+                case '>=': return compareVals(l, r) >= 0;
+                case '+': return Number(l) + Number(r);
+                case '-': return Number(l) - Number(r);
+                case '*': return Number(l) * Number(r);
+                case '/': return Number(r) === 0 ? null : Number(l) / Number(r);
+                case '%': return Number(r) === 0 ? null : Number(l) % Number(r);
+              }
+              return null;
+            }
+            case 'IS_NULL': {
+              const v = evalExpr(expr.expr, rowCtx, groupRows, winCache);
+              const isN = (v === null || v === undefined);
+              return expr.negated ? !isN : isN;
+            }
+            case 'IN_LIST': {
+              const v = evalExpr(expr.expr, rowCtx, groupRows, winCache);
+              if (v === null || v === undefined) return null;
+              const vals = expr.list.map(it => evalExpr(it, rowCtx, groupRows, winCache));
+              const found = vals.some(x => x !== null && String(x) === String(v));
+              return expr.negated ? !found : found;
+            }
+            case 'IN_SUBQUERY': {
+              const v = evalExpr(expr.expr, rowCtx, groupRows, winCache);
+              if (v === null || v === undefined) return null;
+              const sub = execSetQuery(expr.subquery, envTables, null, rowCtx);
+              const firstCol = sub.columns[0];
+              const vals = sub.rows.map(r => r[firstCol]);
+              const found = vals.some(x => x !== null && String(x) === String(v));
+              return expr.negated ? !found : found;
+            }
+            case 'BETWEEN': {
+              const v = evalExpr(expr.expr, rowCtx, groupRows, winCache);
+              const lo = evalExpr(expr.low, rowCtx, groupRows, winCache);
+              const hi = evalExpr(expr.high, rowCtx, groupRows, winCache);
+              if (v == null || lo == null || hi == null) return null;
+              const ok = compareVals(v, lo) >= 0 && compareVals(v, hi) <= 0;
+              return expr.negated ? !ok : ok;
+            }
+            case 'LIKE': {
+              const v = evalExpr(expr.expr, rowCtx, groupRows, winCache);
+              const pat = evalExpr(expr.pattern, rowCtx, groupRows, winCache);
+              const m = likeMatch(v, pat, expr.caseInsensitive);
+              if (m === null) return null;
+              return expr.negated ? !m : m;
+            }
+            case 'EXISTS': {
+              const sub = execSetQuery(expr.subquery, envTables, null, rowCtx);
+              return sub.rows.length > 0;
+            }
+            case 'SCALAR_SUBQUERY': {
+              const sub = execSetQuery(expr.subquery, envTables, null, rowCtx);
+              if (!sub.rows.length) return null;
+              return sub.rows[0][sub.columns[0]];
+            }
+            case 'CASE': {
+              const baseVal = expr.baseExpr ? evalExpr(expr.baseExpr, rowCtx, groupRows, winCache) : null;
+              for (const b of expr.branches) {
+                const condVal = evalExpr(b.cond, rowCtx, groupRows, winCache);
+                const matched = expr.baseExpr ? (baseVal !== null && String(baseVal) === String(condVal)) : Boolean(condVal);
+                if (matched) return evalExpr(b.result, rowCtx, groupRows, winCache);
+              }
+              return expr.elseExpr ? evalExpr(expr.elseExpr, rowCtx, groupRows, winCache) : null;
+            }
+            case 'FUNC': {
+              const evalArgs = expr.args.map(a => evalExpr(a, rowCtx, groupRows, winCache));
+              return evalScalarFunc(expr.name, evalArgs);
+            }
+          }
+          return null;
+        };
+
+        // 1. FROM & JOIN
+        let workingRows = [];
+        let leftCols = [];
+        if (node.from) {
+          const base = loadTableSource(node.from, envTables, outerRow);
+          workingRows = base.rows;
+          leftCols = base.cols;
+          if (trace) {
+            trace.push({
+              step: trace.length + 1,
+              clause: `FROM ${node.from.type === 'TABLE' ? node.from.name : '(subquery)'}`,
+              rowsIn: '-',
+              rowsOut: workingRows.length,
+              detail: `Loaded ${workingRows.length} base rows as '${node.from.alias}'.`
+            });
+          }
+
+          for (const j of node.joins) {
+            const right = loadTableSource(j.table, envTables, outerRow);
+            const inCount = workingRows.length;
+            const joined = [];
+            const rightMatched = new Set();
+
+            if (j.joinType === 'CROSS') {
+              for (const lr of workingRows) {
+                for (const rr of right.rows) joined.push(mergeRowContexts(lr, rr));
+              }
+            } else {
+              for (const lr of workingRows) {
+                let matchedAny = false;
+                right.rows.forEach((rr, rIdx) => {
+                  const combined = mergeRowContexts(lr, rr);
+                  if (evalExpr(j.on, combined)) {
+                    joined.push(combined);
+                    matchedAny = true;
+                    rightMatched.add(rIdx);
+                  }
+                });
+                if (!matchedAny && (j.joinType === 'LEFT' || j.joinType === 'FULL')) {
+                  joined.push(mergeRowContexts(lr, makeNullContext(right.alias, right.cols)));
+                }
+              }
+              if (j.joinType === 'RIGHT' || j.joinType === 'FULL') {
+                right.rows.forEach((rr, rIdx) => {
+                  if (!rightMatched.has(rIdx)) {
+                    joined.push(mergeRowContexts(makeNullContext(node.from.alias, leftCols), rr));
+                  }
+                });
+              }
+            }
+            workingRows = joined;
+            if (trace) {
+              trace.push({
+                step: trace.length + 1,
+                clause: `${j.joinType} JOIN ${j.table.type === 'TABLE' ? j.table.name : '(subquery)'}`,
+                rowsIn: `${inCount} × ${right.rows.length}`,
+                rowsOut: workingRows.length,
+                detail: `${j.joinType} JOIN produced ${workingRows.length} rows.`
+              });
+            }
+          }
+        } else {
+          // SELECT without FROM (e.g. SELECT 1 + 1)
+          workingRows = [{ qualified: {}, unqualified: {}, tables: {} }];
+        }
+
+        // 2. WHERE
+        if (node.where) {
+          const before = workingRows.length;
+          workingRows = workingRows.filter(r => evalExpr(node.where, r) === true);
+          if (trace) {
+            trace.push({
+              step: trace.length + 1,
+              clause: 'WHERE',
+              rowsIn: before,
+              rowsOut: workingRows.length,
+              detail: `Filtered ${before} rows down to ${workingRows.length} matching rows.`
+            });
+          }
+        }
+
+        // 3. GROUP BY & AGGREGATION
+        const hasAggInSelect = node.columns.some(c => c.type === 'COL' && containsAggregate(c.expr));
+        const hasAggInHaving = node.having && containsAggregate(node.having);
+        const isGrouped = Boolean(node.groupBy) || hasAggInSelect || hasAggInHaving;
+
+        let groups = [];
+        if (isGrouped) {
+          const before = workingRows.length;
+          if (node.groupBy && node.groupBy.length) {
+            const map = new Map();
+            for (const r of workingRows) {
+              const keyVals = node.groupBy.map(gExpr => evalExpr(gExpr, r));
+              const key = JSON.stringify(keyVals);
+              if (!map.has(key)) map.set(key, []);
+              map.get(key).push(r);
+            }
+            groups = Array.from(map.values()).map(rows => ({ rep: rows[0], rows }));
+          } else {
+            groups = workingRows.length ? [{ rep: workingRows[0], rows: workingRows }] : [{ rep: { qualified: {}, unqualified: {}, tables: {} }, rows: [] }];
+          }
+          if (trace) {
+            trace.push({
+              step: trace.length + 1,
+              clause: node.groupBy ? 'GROUP BY' : 'AGGREGATE',
+              rowsIn: before,
+              rowsOut: groups.length,
+              detail: `Collapsed ${before} rows into ${groups.length} group(s).`
+            });
+          }
+
+          // 4. HAVING
+          if (node.having) {
+            const beforeH = groups.length;
+            groups = groups.filter(g => evalExpr(node.having, g.rep, g.rows) === true);
+            if (trace) {
+              trace.push({
+                step: trace.length + 1,
+                clause: 'HAVING',
+                rowsIn: beforeH,
+                rowsOut: groups.length,
+                detail: `Filtered ${beforeH} groups down to ${groups.length} group(s).`
+              });
+            }
+          }
+        } else {
+          groups = workingRows.map(r => ({ rep: r, rows: [r] }));
+        }
+
+        // 5. WINDOW FUNCTIONS (Compute OVER (...) across groups/rows)
+        const windowNodes = [];
+        function collectWindows(expr) {
+          if (!expr || typeof expr !== 'object') return;
+          if (expr.type === 'FUNC' && (expr.over || WIN_ONLY_FUNCS.has(expr.name))) {
+            windowNodes.push(expr);
+            return;
+          }
+          if (expr.type === 'SCALAR_SUBQUERY' || expr.type === 'EXISTS' || expr.type === 'IN_SUBQUERY') return;
+          Object.values(expr).forEach(v => Array.isArray(v) ? v.forEach(collectWindows) : collectWindows(v));
+        }
+        node.columns.forEach(c => { if (c.type === 'COL') collectWindows(c.expr); });
+
+        const rowWinCaches = groups.map(() => new Map());
+        if (windowNodes.length > 0 && groups.length > 0) {
+          for (const wNode of windowNodes) {
+            const over = wNode.over || { partitionBy: [], orderBy: [] };
+            // Partition indices
+            const partMap = new Map();
+            groups.forEach((g, idx) => {
+              const pKey = JSON.stringify(over.partitionBy.map(pe => evalExpr(pe, g.rep, g.rows)));
+              if (!partMap.has(pKey)) partMap.set(pKey, []);
+              partMap.get(pKey).push(idx);
+            });
+
+            for (const indices of partMap.values()) {
+              // Sort indices within partition if ORDER BY is present
+              if (over.orderBy.length) {
+                indices.sort((iA, iB) => {
+                  for (const ob of over.orderBy) {
+                    const vA = evalExpr(ob.expr, groups[iA].rep, groups[iA].rows);
+                    const vB = evalExpr(ob.expr, groups[iB].rep, groups[iB].rows);
+                    const cmp = compareVals(vA, vB);
+                    if (cmp !== 0) return ob.dir === 'DESC' ? -cmp : cmp;
+                  }
+                  return 0;
+                });
+              }
+
+              const getOrderKey = idx => JSON.stringify(over.orderBy.map(ob => evalExpr(ob.expr, groups[idx].rep, groups[idx].rows)));
+              const argVals = indices.map(idx => wNode.args[0] && wNode.args[0].type !== 'STAR_ARG'
+                ? evalExpr(wNode.args[0], groups[idx].rep, groups[idx].rows)
+                : 1
+              );
+
+              if (wNode.name === 'ROW_NUMBER') {
+                indices.forEach((origIdx, pos) => rowWinCaches[origIdx].set(wNode, pos + 1));
+              } else if (wNode.name === 'RANK') {
+                let rank = 1;
+                indices.forEach((origIdx, pos) => {
+                  if (pos > 0 && getOrderKey(origIdx) !== getOrderKey(indices[pos - 1])) rank = pos + 1;
+                  rowWinCaches[origIdx].set(wNode, rank);
+                });
+              } else if (wNode.name === 'DENSE_RANK') {
+                let drank = 1;
+                indices.forEach((origIdx, pos) => {
+                  if (pos > 0 && getOrderKey(origIdx) !== getOrderKey(indices[pos - 1])) drank++;
+                  rowWinCaches[origIdx].set(wNode, drank);
+                });
+              } else if (wNode.name === 'LAG' || wNode.name === 'LEAD') {
+                const offset = wNode.args[1] ? Number(evalExpr(wNode.args[1], groups[indices[0]].rep, groups[indices[0]].rows)) : 1;
+                const defVal = wNode.args[2] ? evalExpr(wNode.args[2], groups[indices[0]].rep, groups[indices[0]].rows) : null;
+                indices.forEach((origIdx, pos) => {
+                  const targetPos = wNode.name === 'LAG' ? pos - offset : pos + offset;
+                  const val = (targetPos >= 0 && targetPos < indices.length) ? argVals[targetPos] : defVal;
+                  rowWinCaches[origIdx].set(wNode, val);
+                });
+              } else if (AGG_FUNCS.has(wNode.name)) {
+                // If ORDER BY is specified inside OVER, compute running aggregate; else whole-partition aggregate
+                if (over.orderBy.length) {
+                  let acc = 0, count = 0;
+                  let curMin = null, curMax = null;
+                  indices.forEach((origIdx, pos) => {
+                    const v = argVals[pos];
+                    if (v !== null && v !== undefined) {
+                      acc += Number(v);
+                      count++;
+                      curMin = curMin === null ? v : (compareVals(v, curMin) < 0 ? v : curMin);
+                      curMax = curMax === null ? v : (compareVals(v, curMax) > 0 ? v : curMax);
+                    }
+                    let out = null;
+                    if (wNode.name === 'SUM') out = count ? acc : null;
+                    else if (wNode.name === 'AVG') out = count ? acc / count : null;
+                    else if (wNode.name === 'COUNT') out = wNode.args[0]?.type === 'STAR_ARG' ? pos + 1 : count;
+                    else if (wNode.name === 'MIN') out = curMin;
+                    else if (wNode.name === 'MAX') out = curMax;
+                    rowWinCaches[origIdx].set(wNode, out);
+                  });
+                } else {
+                  const valid = argVals.filter(v => v !== null && v !== undefined);
+                  let out = null;
+                  if (wNode.name === 'SUM') out = valid.reduce((a, b) => a + Number(b), 0);
+                  else if (wNode.name === 'AVG') out = valid.length ? valid.reduce((a, b) => a + Number(b), 0) / valid.length : null;
+                  else if (wNode.name === 'COUNT') out = wNode.args[0]?.type === 'STAR_ARG' ? indices.length : valid.length;
+                  else if (wNode.name === 'MIN') out = valid.length ? valid.reduce((m, v) => compareVals(v, m) < 0 ? v : m, valid[0]) : null;
+                  else if (wNode.name === 'MAX') out = valid.length ? valid.reduce((m, v) => compareVals(v, m) > 0 ? v : m, valid[0]) : null;
+                  indices.forEach(origIdx => rowWinCaches[origIdx].set(wNode, out));
+                }
+              }
+            }
+          }
+          if (trace) {
+            trace.push({
+              step: trace.length + 1,
+              clause: 'WINDOW',
+              rowsIn: groups.length,
+              rowsOut: groups.length,
+              detail: `Evaluated ${windowNodes.length} window function(s) across partitions.`
+            });
+          }
+        }
+
+        // 6. SELECT PROJECTION
+        const projected = [];
+        let outCols = [];
+
+        groups.forEach((g, idx) => {
+          const outRow = {};
+          const aliasMap = {};
+          const colsThisRow = [];
+
+          for (const colSpec of node.columns) {
+            if (colSpec.type === 'STAR') {
+              if (colSpec.table) {
+                const raw = g.rep.tables[colSpec.table.toLowerCase()];
+                if (!raw) throw new Error(`Table alias '${colSpec.table}' not found for '${colSpec.table}.*'.`);
+                for (const [k, v] of Object.entries(raw)) { outRow[k] = v; colsThisRow.push(k); }
+              } else {
+                for (const raw of Object.values(g.rep.tables)) {
+                  for (const [k, v] of Object.entries(raw)) {
+                    if (!(k in outRow)) { outRow[k] = v; colsThisRow.push(k); }
+                  }
+                }
+              }
+            } else {
+              const val = evalExpr(colSpec.expr, g.rep, g.rows, rowWinCaches[idx]);
+              const colName = colSpec.alias || defaultColName(colSpec.expr);
+              outRow[colName] = val;
+              aliasMap[colName.toLowerCase()] = val;
+              colsThisRow.push(colName);
+            }
+          }
+
+          if (idx === 0) outCols = colsThisRow;
+          projected.push({ outRow, rep: { ...g.rep, aliases: aliasMap }, rows: g.rows, winCache: rowWinCaches[idx] });
+        });
+
+        // If 0 rows returned, infer column headers cleanly
+        if (groups.length === 0) {
+          outCols = node.columns.flatMap(c => {
+            if (c.type === 'STAR') return leftCols;
+            return [c.alias || defaultColName(c.expr)];
+          });
+        }
+
+        // 7. DISTINCT
+        let finalItems = projected;
+        if (node.distinct) {
+          const beforeD = finalItems.length;
+          const seen = new Set();
+          finalItems = finalItems.filter(item => {
+            const k = JSON.stringify(outCols.map(c => item.outRow[c]));
+            if (seen.has(k)) return false;
+            seen.add(k);
+            return true;
+          });
+          if (trace) {
+            trace.push({
+              step: trace.length + 1,
+              clause: 'DISTINCT',
+              rowsIn: beforeD,
+              rowsOut: finalItems.length,
+              detail: `Deduplicated ${beforeD} rows to ${finalItems.length} unique rows.`
+            });
+          }
+        }
+
+        // 8. ORDER BY
+        if (node.orderBy && node.orderBy.length) {
+          finalItems.sort((a, b) => {
+            for (const ob of node.orderBy) {
+              let vA, vB;
+              if (ob.expr.type === 'LITERAL' && typeof ob.expr.value === 'number' && Number.isInteger(ob.expr.value)) {
+                const colName = outCols[ob.expr.value - 1];
+                vA = a.outRow[colName];
+                vB = b.outRow[colName];
+              } else {
+                vA = evalExpr(ob.expr, a.rep, a.rows, a.winCache);
+                vB = evalExpr(ob.expr, b.rep, b.rows, b.winCache);
+              }
+              if (vA === null && vB === null) continue;
+              if (vA === null) return ob.nulls === 'FIRST' ? -1 : 1;
+              if (vB === null) return ob.nulls === 'FIRST' ? 1 : -1;
+              const cmp = compareVals(vA, vB);
+              if (cmp !== 0) return ob.dir === 'DESC' ? -cmp : cmp;
+            }
+            return 0;
+          });
+          if (trace) {
+            trace.push({
+              step: trace.length + 1,
+              clause: 'ORDER BY',
+              rowsIn: finalItems.length,
+              rowsOut: finalItems.length,
+              detail: `Sorted ${finalItems.length} rows by ${node.orderBy.length} key(s).`
+            });
+          }
+        }
+
+        // 9. LIMIT / OFFSET
+        if (node.limit !== null || node.offset > 0) {
+          const beforeL = finalItems.length;
+          const start = node.offset || 0;
+          finalItems = node.limit !== null ? finalItems.slice(start, start + node.limit) : finalItems.slice(start);
+          if (trace) {
+            trace.push({
+              step: trace.length + 1,
+              clause: `LIMIT ${node.limit ?? ''}${node.offset ? ' OFFSET ' + node.offset : ''}`.trim(),
+              rowsIn: beforeL,
+              rowsOut: finalItems.length,
+              detail: `Returned ${finalItems.length} row(s) after pagination.`
+            });
+          }
+        }
+
+        return { columns: outCols, rows: finalItems.map(i => i.outRow) };
+      }
+
+      return { execute, parse };
+    })();
+
+    // =========================================================================
+    // 3. STEP-BY-STEP CURRICULUM (7 MODULES, 21 GRADED LESSONS)
+    // =========================================================================
+    const CURRICULUM = [
+      // MODULE 1: FOUNDATIONS & FILTERING
+      {
+        id: 'm1-l1', module: 'Module 1: Foundations', moduleIdx: 1, difficulty: 'Beginner',
+        title: '1.1 Explicit Projections & Aliases',
+        tables: ['employees'],
+        concept: 'In production SQL and technical interviews, avoid SELECT * when you only need specific columns. Projecting exact columns reduces I/O and makes schemas resilient. Use AS to rename output columns cleanly.',
+        syntax: 'SELECT full_name AS employee_name, role, salary\nFROM employees;',
+        task: 'Retrieve every employee\'s full_name (aliased as employee_name), role, and salary from the employees table.',
+        requirements: ['Columns: employee_name, role, salary', 'Use the employees table'],
+        starter: '-- Select full_name AS employee_name, role, and salary from employees\nSELECT \nFROM employees;',
+        solution: 'SELECT full_name AS employee_name, role, salary\nFROM employees;',
+        checkOrder: false,
+        hint1: 'List the three columns after SELECT, separated by commas, and use AS employee_name after full_name.',
+        hint2: 'SELECT full_name AS employee_name, role, salary FROM employees;',
+        coachTip: 'Clean explicit projection! In real databases, avoiding SELECT * lets the query planner use covering indexes without touching the full table heap.'
+      },
+      {
+        id: 'm1-l2', module: 'Module 1: Foundations', moduleIdx: 1, difficulty: 'Beginner',
+        title: '1.2 Filtering with WHERE, IN & LIKE',
+        tables: ['customers'],
+        concept: 'WHERE filters rows BEFORE grouping or projection. Combine conditions with AND/OR, match sets cleanly with IN (...), and match string patterns with LIKE (% = any characters, _ = single character).',
+        syntax: "SELECT name, country, tier\nFROM customers\nWHERE country IN ('India', 'USA') AND tier = 'Enterprise';",
+        task: 'Find the name, city, and country of all Enterprise customers located in India or USA.',
+        requirements: ['Columns: name, city, country', "Filter: tier = 'Enterprise' AND country IN ('India', 'USA')", 'Sort by name ascending'],
+        starter: "SELECT name, city, country\nFROM customers\nWHERE ",
+        solution: "SELECT name, city, country\nFROM customers\nWHERE tier = 'Enterprise' AND country IN ('India', 'USA')\nORDER BY name ASC;",
+        checkOrder: true,
+        hint1: "Combine tier = 'Enterprise' with country IN ('India', 'USA') using AND, then add ORDER BY name ASC.",
+        hint2: "SELECT name, city, country FROM customers WHERE tier = 'Enterprise' AND country IN ('India', 'USA') ORDER BY name ASC;",
+        coachTip: "Using IN ('India', 'USA') is cleaner and less error-prone than chaining OR conditions (which often need parentheses around them when mixed with AND)."
+      },
+      {
+        id: 'm1-l3', module: 'Module 1: Foundations', moduleIdx: 1, difficulty: 'Beginner',
+        title: '1.3 Sorting, Top-N & DISTINCT',
+        tables: ['employees'],
+        concept: 'ORDER BY sorts the final output (ASC is default, DESC is highest-first). Pair ORDER BY with LIMIT to fetch Top-N records. ORDER BY runs near the end of SQL execution, so it can reference SELECT aliases.',
+        syntax: 'SELECT full_name, role, salary\nFROM employees\nORDER BY salary DESC\nLIMIT 3;',
+        task: 'Return the top 5 highest-paid employees showing full_name, role, and salary, ordered from highest to lowest salary.',
+        requirements: ['Columns: full_name, role, salary', 'Ordered by salary DESC', 'Limit to 5 rows'],
+        starter: 'SELECT full_name, role, salary\nFROM employees\n',
+        solution: 'SELECT full_name, role, salary\nFROM employees\nORDER BY salary DESC\nLIMIT 5;',
+        checkOrder: true,
+        hint1: 'Add ORDER BY salary DESC followed by LIMIT 5.',
+        hint2: 'SELECT full_name, role, salary FROM employees ORDER BY salary DESC LIMIT 5;',
+        coachTip: 'Notice that LIMIT without ORDER BY returns arbitrary rows in SQL. Always pair LIMIT with deterministic ORDER BY keys.'
+      },
+
+      // MODULE 2: NULLS, EXPRESSIONS & CASE
+      {
+        id: 'm2-l1', module: 'Module 2: NULLs & Logic', moduleIdx: 2, difficulty: 'Beginner',
+        title: '2.1 Three-Valued Logic: IS NULL & COALESCE',
+        tables: ['employees'],
+        concept: 'In SQL, NULL means "unknown"—so bonus = NULL evaluates to UNKNOWN (never TRUE!). Always test with IS NULL / IS NOT NULL, and replace NULLs in calculations using COALESCE(col, 0).',
+        syntax: 'SELECT full_name, COALESCE(bonus, 0) AS safe_bonus\nFROM employees\nWHERE bonus IS NULL;',
+        task: 'Find all employees who have no bonus (bonus is NULL). Return full_name, salary, and total_comp (calculated as salary + COALESCE(bonus, 0)), ordered by salary DESC.',
+        requirements: ['Columns: full_name, salary, total_comp', 'Filter: bonus IS NULL', 'Ordered by salary DESC'],
+        starter: 'SELECT full_name, salary, salary + COALESCE(bonus, 0) AS total_comp\nFROM employees\nWHERE ',
+        solution: 'SELECT full_name, salary, salary + COALESCE(bonus, 0) AS total_comp\nFROM employees\nWHERE bonus IS NULL\nORDER BY salary DESC;',
+        checkOrder: true,
+        hint1: 'Use WHERE bonus IS NULL (never = NULL!), and sort with ORDER BY salary DESC.',
+        hint2: 'SELECT full_name, salary, salary + COALESCE(bonus, 0) AS total_comp FROM employees WHERE bonus IS NULL ORDER BY salary DESC;',
+        coachTip: 'Remember: any arithmetic with NULL (like 128000 + NULL) returns NULL! Wrapping nullable numeric fields in COALESCE(..., 0) prevents silent data loss.'
+      },
+      {
+        id: 'm2-l2', module: 'Module 2: NULLs & Logic', moduleIdx: 2, difficulty: 'Beginner',
+        title: '2.2 Computed Revenue & ROUND()',
+        tables: ['orders'],
+        concept: 'SQL can compute derived metrics inline per row (quantity * unit_price) and apply scalar functions like ROUND(), UPPER(), and DATE_TRUNC().',
+        syntax: "SELECT order_id, quantity * unit_price AS revenue\nFROM orders\nWHERE status = 'completed';",
+        task: "For all completed orders with revenue (quantity * unit_price) strictly greater than 4000, return order_id, order_date, and revenue, ordered by revenue DESC, order_id ASC.",
+        requirements: ['Columns: order_id, order_date, revenue', "Filter: status = 'completed' AND quantity * unit_price > 4000", 'Ordered by revenue DESC, order_id ASC'],
+        starter: "SELECT order_id, order_date, quantity * unit_price AS revenue\nFROM orders\nWHERE status = 'completed'\n  AND ",
+        solution: "SELECT order_id, order_date, quantity * unit_price AS revenue\nFROM orders\nWHERE status = 'completed' AND quantity * unit_price > 4000\nORDER BY revenue DESC, order_id ASC;",
+        checkOrder: true,
+        hint1: 'Remember SQL execution order: WHERE runs BEFORE SELECT, so repeat quantity * unit_price > 4000 in WHERE instead of referencing the alias revenue.',
+        hint2: "SELECT order_id, order_date, quantity * unit_price AS revenue FROM orders WHERE status = 'completed' AND quantity * unit_price > 4000 ORDER BY revenue DESC, order_id ASC;",
+        coachTip: 'Key execution-order rule mastered: WHERE cannot see SELECT aliases, whereas ORDER BY can!'
+      },
+      {
+        id: 'm2-l3', module: 'Module 2: NULLs & Logic', moduleIdx: 2, difficulty: 'Intermediate',
+        title: '2.3 Bucketing with CASE WHEN',
+        tables: ['products'],
+        concept: 'CASE WHEN ... THEN ... ELSE ... END brings conditional if/else logic to SQL. It is evaluated top-to-bottom and returns the first matching branch.',
+        syntax: "CASE\n  WHEN price >= 2000 THEN 'Premium'\n  WHEN price >= 1000 THEN 'Mid-Tier'\n  ELSE 'Standard'\nEND AS price_band",
+        task: "Classify every product into a price_band: 'Premium' if price >= 2000, 'Mid-Tier' if price >= 1000, else 'Standard'. Return product_name, price, and price_band, ordered by price DESC, product_name ASC.",
+        requirements: ['Columns: product_name, price, price_band', "Bands: 'Premium' (>=2000), 'Mid-Tier' (>=1000), 'Standard'", 'Ordered by price DESC, product_name ASC'],
+        starter: "SELECT\n  product_name,\n  price,\n  CASE\n    WHEN price >= 2000 THEN 'Premium'\n    -- add remaining branches\n  END AS price_band\nFROM products\nORDER BY price DESC, product_name ASC;",
+        solution: "SELECT\n  product_name,\n  price,\n  CASE\n    WHEN price >= 2000 THEN 'Premium'\n    WHEN price >= 1000 THEN 'Mid-Tier'\n    ELSE 'Standard'\n  END AS price_band\nFROM products\nORDER BY price DESC, product_name ASC;",
+        checkOrder: true,
+        hint1: "Add WHEN price >= 1000 THEN 'Mid-Tier' and ELSE 'Standard' before END AS price_band.",
+        hint2: "CASE WHEN price >= 2000 THEN 'Premium' WHEN price >= 1000 THEN 'Mid-Tier' ELSE 'Standard' END AS price_band",
+        coachTip: 'Because CASE short-circuits on the first TRUE branch, ordering thresholds from highest (>= 2000) to lowest avoids needing BETWEEN bounds.'
+      },
+
+      // MODULE 3: AGGREGATIONS & GROUPING
+      {
+        id: 'm3-l1', module: 'Module 3: Aggregations', moduleIdx: 3, difficulty: 'Beginner',
+        title: '3.1 Core Aggregates (COUNT, SUM, AVG)',
+        tables: ['orders'],
+        concept: 'Aggregate functions collapse multiple rows into summary metrics. COUNT(*) counts all rows including NULLs, while COUNT(col) ignores NULLs.',
+        syntax: "SELECT COUNT(*) AS total_orders, SUM(quantity * unit_price) AS total_revenue\nFROM orders\nWHERE status = 'completed';",
+        task: "For all completed orders, calculate total_orders (COUNT(*)), total_revenue (SUM(quantity * unit_price)), and avg_order_value (ROUND(AVG(quantity * unit_price), 2)).",
+        requirements: ['Columns: total_orders, total_revenue, avg_order_value', "Filter: status = 'completed'"],
+        starter: "SELECT\n  COUNT(*) AS total_orders,\n  \nFROM orders\nWHERE status = 'completed';",
+        solution: "SELECT\n  COUNT(*) AS total_orders,\n  SUM(quantity * unit_price) AS total_revenue,\n  ROUND(AVG(quantity * unit_price), 2) AS avg_order_value\nFROM orders\nWHERE status = 'completed';",
+        checkOrder: false,
+        hint1: 'Use SUM(quantity * unit_price) AS total_revenue and ROUND(AVG(quantity * unit_price), 2) AS avg_order_value.',
+        hint2: "SELECT COUNT(*) AS total_orders, SUM(quantity * unit_price) AS total_revenue, ROUND(AVG(quantity * unit_price), 2) AS avg_order_value FROM orders WHERE status = 'completed';",
+        coachTip: 'Notice how WHERE filters out cancelled and pending orders BEFORE the aggregates run—always verify whether business metrics exclude cancelled transactions!'
+      },
+      {
+        id: 'm3-l2', module: 'Module 3: Aggregations', moduleIdx: 3, difficulty: 'Intermediate',
+        title: '3.2 GROUP BY Category Breakdowns',
+        tables: ['products'],
+        concept: 'GROUP BY splits rows into buckets by one or more keys so aggregate functions compute once per group. Every non-aggregated column in SELECT must appear in GROUP BY.',
+        syntax: 'SELECT category, COUNT(*) AS product_count, ROUND(AVG(price), 2) AS avg_price\nFROM products\nGROUP BY category;',
+        task: 'Group products by category and return category, product_count (COUNT(*)), and avg_price (ROUND(AVG(price), 2)), ordered by avg_price DESC.',
+        requirements: ['Columns: category, product_count, avg_price', 'Grouped by category', 'Ordered by avg_price DESC'],
+        starter: 'SELECT\n  category,\n  COUNT(*) AS product_count,\n  ROUND(AVG(price), 2) AS avg_price\nFROM products\n',
+        solution: 'SELECT\n  category,\n  COUNT(*) AS product_count,\n  ROUND(AVG(price), 2) AS avg_price\nFROM products\nGROUP BY category\nORDER BY avg_price DESC;',
+        checkOrder: true,
+        hint1: 'Add GROUP BY category, then ORDER BY avg_price DESC.',
+        hint2: 'SELECT category, COUNT(*) AS product_count, ROUND(AVG(price), 2) AS avg_price FROM products GROUP BY category ORDER BY avg_price DESC;',
+        coachTip: 'In strict SQL (like PostgreSQL), selecting a column not in GROUP BY or an aggregate triggers an error—always keep your grain crystal clear.'
+      },
+      {
+        id: 'm3-l3', module: 'Module 3: Aggregations', moduleIdx: 3, difficulty: 'Intermediate',
+        title: '3.3 HAVING & Conditional Aggregation Pivot',
+        tables: ['orders'],
+        concept: 'HAVING filters groups AFTER aggregation (unlike WHERE, which filters raw rows beforehand). Combine SUM(CASE WHEN ... THEN ... ELSE 0 END) to pivot metrics into columns in one pass!',
+        syntax: "SELECT customer_id, COUNT(*) AS order_cnt\nFROM orders\nWHERE status = 'completed'\nGROUP BY customer_id\nHAVING COUNT(*) >= 2;",
+        task: "Find all customers with at least 2 completed orders. Return customer_id, order_count (COUNT(*)), and total_spend (SUM(quantity * unit_price)), ordered by total_spend DESC.",
+        requirements: ['Columns: customer_id, order_count, total_spend', "Only status = 'completed'", 'HAVING COUNT(*) >= 2', 'Ordered by total_spend DESC'],
+        starter: "SELECT\n  customer_id,\n  COUNT(*) AS order_count,\n  SUM(quantity * unit_price) AS total_spend\nFROM orders\nWHERE status = 'completed'\nGROUP BY customer_id\n",
+        solution: "SELECT\n  customer_id,\n  COUNT(*) AS order_count,\n  SUM(quantity * unit_price) AS total_spend\nFROM orders\nWHERE status = 'completed'\nGROUP BY customer_id\nHAVING COUNT(*) >= 2\nORDER BY total_spend DESC;",
+        checkOrder: true,
+        hint1: 'Add HAVING COUNT(*) >= 2 after GROUP BY customer_id, then ORDER BY total_spend DESC.',
+        hint2: "HAVING COUNT(*) >= 2 ORDER BY total_spend DESC;",
+        coachTip: "Great separation of concerns: row-level filter (status = 'completed') goes in WHERE so fewer rows enter GROUP BY, while post-aggregate filter (COUNT(*) >= 2) goes in HAVING."
+      },
+
+      // MODULE 4: RELATIONAL JOINS
+      {
+        id: 'm4-l1', module: 'Module 4: Relational JOINs', moduleIdx: 4, difficulty: 'Intermediate',
+        title: '4.1 Multi-Table INNER JOIN Revenue Report',
+        tables: ['orders', 'products'],
+        concept: 'INNER JOIN combines rows from two tables where the ON predicate matches. Always alias tables (e.g., o, p) and qualify shared column names to avoid ambiguity.',
+        syntax: "SELECT p.category, SUM(o.quantity * o.unit_price) AS revenue\nFROM orders o\nINNER JOIN products p ON o.product_id = p.product_id\nWHERE o.status = 'completed'\nGROUP BY p.category;",
+        task: "Calculate total completed revenue per product category by joining orders and products. Return category and total_revenue, ordered by total_revenue DESC.",
+        requirements: ['Columns: category, total_revenue', "Filter: o.status = 'completed'", 'Ordered by total_revenue DESC'],
+        starter: "SELECT\n  p.category,\n  SUM(o.quantity * o.unit_price) AS total_revenue\nFROM orders o\nINNER JOIN products p ON \nWHERE o.status = 'completed'\nGROUP BY p.category\nORDER BY total_revenue DESC;",
+        solution: "SELECT\n  p.category,\n  SUM(o.quantity * o.unit_price) AS total_revenue\nFROM orders o\nINNER JOIN products p ON o.product_id = p.product_id\nWHERE o.status = 'completed'\nGROUP BY p.category\nORDER BY total_revenue DESC;",
+        checkOrder: true,
+        hint1: 'Join on o.product_id = p.product_id.',
+        hint2: "INNER JOIN products p ON o.product_id = p.product_id",
+        coachTip: 'Watch for fan-out traps in multi-table joins: here orders → products is Many-to-One (each order links to exactly 1 product), so SUM(quantity * unit_price) never double-counts.'
+      },
+      {
+        id: 'm4-l2', module: 'Module 4: Relational JOINs', moduleIdx: 4, difficulty: 'Intermediate',
+        title: '4.2 LEFT JOIN Anti-Join (Never Ordered)',
+        tables: ['customers', 'orders'],
+        concept: 'One of the most famous SQL interview patterns: find entities in Table A with NO matching rows in Table B using LEFT JOIN ... WHERE b.id IS NULL (an anti-join).',
+        syntax: 'SELECT c.customer_id, c.name\nFROM customers c\nLEFT JOIN orders o ON c.customer_id = o.customer_id\nWHERE o.order_id IS NULL;',
+        task: 'Find all customers who have NEVER placed any order (of any status). Return customer_id, name, and country, ordered by customer_id ASC.',
+        requirements: ['Columns: customer_id, name, country', 'Use LEFT JOIN + IS NULL (or NOT EXISTS)', 'Ordered by customer_id ASC'],
+        starter: 'SELECT c.customer_id, c.name, c.country\nFROM customers c\nLEFT JOIN orders o ON c.customer_id = o.customer_id\n',
+        solution: 'SELECT c.customer_id, c.name, c.country\nFROM customers c\nLEFT JOIN orders o ON c.customer_id = o.customer_id\nWHERE o.order_id IS NULL\nORDER BY c.customer_id ASC;',
+        checkOrder: true,
+        hint1: 'When a customer has no matching order, all columns from o are NULL—filter with WHERE o.order_id IS NULL.',
+        hint2: 'WHERE o.order_id IS NULL ORDER BY c.customer_id ASC;',
+        coachTip: 'Classic interview staple! Both LEFT JOIN ... WHERE o.order_id IS NULL and WHERE NOT EXISTS (...) safely handle NULLs—unlike NOT IN, which silently returns 0 rows if the subquery contains any NULL.'
+      },
+      {
+        id: 'm4-l3', module: 'Module 4: Relational JOINs', moduleIdx: 4, difficulty: 'Intermediate',
+        title: '4.3 Self-JOIN: Employees Out-Earning Managers',
+        tables: ['employees'],
+        concept: 'A Self-JOIN joins a table to itself using two different aliases (e.g., e for employee, m for manager) to compare hierarchical or peer rows within the same table.',
+        syntax: 'SELECT e.full_name AS employee, m.full_name AS manager\nFROM employees e\nINNER JOIN employees m ON e.manager_id = m.emp_id;',
+        task: 'Find every employee whose salary is strictly greater than their direct manager\'s salary. Return employee_name, employee_salary, manager_name, and manager_salary.',
+        requirements: ['Columns: employee_name, employee_salary, manager_name, manager_salary', 'Self-join employees e ON e.manager_id = m.emp_id', 'Filter: e.salary > m.salary'],
+        starter: 'SELECT\n  e.full_name AS employee_name,\n  e.salary AS employee_salary,\n  m.full_name AS manager_name,\n  m.salary AS manager_salary\nFROM employees e\nINNER JOIN employees m ON \nWHERE ',
+        solution: 'SELECT\n  e.full_name AS employee_name,\n  e.salary AS employee_salary,\n  m.full_name AS manager_name,\n  m.salary AS manager_salary\nFROM employees e\nINNER JOIN employees m ON e.manager_id = m.emp_id\nWHERE e.salary > m.salary;',
+        checkOrder: false,
+        hint1: 'Match each employee\'s manager_id to the manager\'s emp_id: ON e.manager_id = m.emp_id, then filter WHERE e.salary > m.salary.',
+        hint2: 'INNER JOIN employees m ON e.manager_id = m.emp_id WHERE e.salary > m.salary;',
+        coachTip: 'This is LeetCode #181 ("Employees Earning More Than Their Managers")—one of the top 5 most-asked SQL interview questions!'
+      },
+
+      // MODULE 5: SUBQUERIES & CTEs
+      {
+        id: 'm5-l1', module: 'Module 5: Subqueries & CTEs', moduleIdx: 5, difficulty: 'Intermediate',
+        title: '5.1 Scalar Subquery Benchmark',
+        tables: ['employees'],
+        concept: 'A scalar subquery returns a single value (1 row × 1 column) that can be compared directly inside WHERE, e.g., salary > (SELECT AVG(salary) FROM employees).',
+        syntax: 'SELECT full_name, salary\nFROM employees\nWHERE salary > (SELECT AVG(salary) FROM employees);',
+        task: 'List all employees who earn strictly more than the company-wide average salary. Return full_name, role, and salary, ordered by salary DESC.',
+        requirements: ['Columns: full_name, role, salary', 'Compare against (SELECT AVG(salary) FROM employees)', 'Ordered by salary DESC'],
+        starter: 'SELECT full_name, role, salary\nFROM employees\nWHERE salary > (\n  \n)\nORDER BY salary DESC;',
+        solution: 'SELECT full_name, role, salary\nFROM employees\nWHERE salary > (SELECT AVG(salary) FROM employees)\nORDER BY salary DESC;',
+        checkOrder: true,
+        hint1: 'Put SELECT AVG(salary) FROM employees inside the parentheses.',
+        hint2: 'WHERE salary > (SELECT AVG(salary) FROM employees) ORDER BY salary DESC;',
+        coachTip: 'Scalar subqueries are clean for global benchmarks. For per-department benchmarks, window functions like AVG(salary) OVER (PARTITION BY dept_id) avoid correlated re-scans.'
+      },
+      {
+        id: 'm5-l2', module: 'Module 5: Subqueries & CTEs', moduleIdx: 5, difficulty: 'Intermediate',
+        title: '5.2 Common Table Expressions (WITH CTE)',
+        tables: ['orders', 'customers'],
+        concept: 'CTEs (WITH name AS (...)) break complex multi-step logic into readable, named building blocks. Interviewers love CTEs because each step has one clear responsibility.',
+        syntax: "WITH customer_spend AS (\n  SELECT customer_id, SUM(quantity * unit_price) AS total_spend\n  FROM orders\n  WHERE status = 'completed'\n  GROUP BY customer_id\n)\nSELECT c.name, cs.total_spend\nFROM customer_spend cs\nJOIN customers c ON cs.customer_id = c.customer_id;",
+        task: "Using a CTE, compute each customer's total completed spend, then return the top 3 customers with name, country, and total_spend, ordered by total_spend DESC.",
+        requirements: ['Columns: name, country, total_spend', "Only status = 'completed'", 'Ordered by total_spend DESC, LIMIT 3'],
+        starter: "WITH customer_spend AS (\n  SELECT customer_id, SUM(quantity * unit_price) AS total_spend\n  FROM orders\n  WHERE status = 'completed'\n  GROUP BY customer_id\n)\nSELECT c.name, c.country, cs.total_spend\nFROM customer_spend cs\n",
+        solution: "WITH customer_spend AS (\n  SELECT customer_id, SUM(quantity * unit_price) AS total_spend\n  FROM orders\n  WHERE status = 'completed'\n  GROUP BY customer_id\n)\nSELECT c.name, c.country, cs.total_spend\nFROM customer_spend cs\nINNER JOIN customers c ON cs.customer_id = c.customer_id\nORDER BY cs.total_spend DESC\nLIMIT 3;",
+        checkOrder: true,
+        hint1: 'JOIN customer_spend cs to customers c ON cs.customer_id = c.customer_id, then ORDER BY cs.total_spend DESC LIMIT 3.',
+        hint2: 'INNER JOIN customers c ON cs.customer_id = c.customer_id ORDER BY cs.total_spend DESC LIMIT 3;',
+        coachTip: 'Pre-aggregating orders in a CTE before joining to customers keeps the join small and prevents accidental row multiplication.'
+      },
+      {
+        id: 'm5-l3', module: 'Module 5: Subqueries & CTEs', moduleIdx: 5, difficulty: 'Intermediate',
+        title: '5.3 Chained CTEs: Dept Budget vs Payroll',
+        tables: ['departments', 'employees'],
+        concept: 'You can chain multiple CTEs separated by commas in a single WITH clause, where later CTEs query earlier ones—like a clean data pipeline.',
+        syntax: 'WITH cte1 AS (...),\n     cte2 AS (SELECT ... FROM cte1 ...)\nSELECT * FROM cte2;',
+        task: 'Use a CTE to compute each department\'s total_payroll (SUM(salary)) and headcount (COUNT(*)), then join to departments to return dept_name, headcount, total_payroll, and remaining_budget (budget - total_payroll), ordered by remaining_budget DESC.',
+        requirements: ['Columns: dept_name, headcount, total_payroll, remaining_budget', 'Ordered by remaining_budget DESC'],
+        starter: 'WITH dept_payroll AS (\n  SELECT dept_id, COUNT(*) AS headcount, SUM(salary) AS total_payroll\n  FROM employees\n  GROUP BY dept_id\n)\nSELECT\n  d.dept_name,\n  \nFROM departments d\nINNER JOIN dept_payroll dp ON d.dept_id = dp.dept_id\nORDER BY remaining_budget DESC;',
+        solution: 'WITH dept_payroll AS (\n  SELECT dept_id, COUNT(*) AS headcount, SUM(salary) AS total_payroll\n  FROM employees\n  GROUP BY dept_id\n)\nSELECT\n  d.dept_name,\n  dp.headcount,\n  dp.total_payroll,\n  d.budget - dp.total_payroll AS remaining_budget\nFROM departments d\nINNER JOIN dept_payroll dp ON d.dept_id = dp.dept_id\nORDER BY remaining_budget DESC;',
+        checkOrder: true,
+        hint1: 'Select d.dept_name, dp.headcount, dp.total_payroll, and d.budget - dp.total_payroll AS remaining_budget.',
+        hint2: 'SELECT d.dept_name, dp.headcount, dp.total_payroll, d.budget - dp.total_payroll AS remaining_budget FROM departments d INNER JOIN dept_payroll dp ON d.dept_id = dp.dept_id ORDER BY remaining_budget DESC;',
+        coachTip: 'Clean modular SQL! Separating aggregation into dept_payroll guarantees d.budget is never summed multiple times.'
+      },
+
+      // MODULE 6: WINDOW FUNCTIONS (INTERVIEW CORE)
+      {
+        id: 'm6-l1', module: 'Module 6: Window Functions', moduleIdx: 6, difficulty: 'Advanced',
+        title: '6.1 Top-N Per Group with DENSE_RANK()',
+        tables: ['employees', 'departments'],
+        concept: 'Window functions compute values across a window of rows WITHOUT collapsing them. For "Top-N per group", compute ROW_NUMBER() or DENSE_RANK() OVER (PARTITION BY group ORDER BY metric DESC) inside a CTE, then filter WHERE rnk <= N.',
+        syntax: 'WITH ranked AS (\n  SELECT dept_id, full_name, salary,\n         DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rnk\n  FROM employees\n)\nSELECT * FROM ranked WHERE rnk <= 2;',
+        task: 'Find the top 2 highest-paid employees in EACH department. Return dept_name, full_name, salary, and dept_rank (using DENSE_RANK()), ordered by dept_name ASC, dept_rank ASC, full_name ASC.',
+        requirements: ['Columns: dept_name, full_name, salary, dept_rank', 'Partition by dept_name, order by salary DESC', 'Filter dept_rank <= 2', 'Ordered by dept_name ASC, dept_rank ASC, full_name ASC'],
+        starter: 'WITH ranked_emps AS (\n  SELECT\n    d.dept_name,\n    e.full_name,\n    e.salary,\n    DENSE_RANK() OVER (PARTITION BY d.dept_name ORDER BY e.salary DESC) AS dept_rank\n  FROM employees e\n  INNER JOIN departments d ON e.dept_id = d.dept_id\n)\nSELECT dept_name, full_name, salary, dept_rank\nFROM ranked_emps\n',
+        solution: 'WITH ranked_emps AS (\n  SELECT\n    d.dept_name,\n    e.full_name,\n    e.salary,\n    DENSE_RANK() OVER (PARTITION BY d.dept_name ORDER BY e.salary DESC) AS dept_rank\n  FROM employees e\n  INNER JOIN departments d ON e.dept_id = d.dept_id\n)\nSELECT dept_name, full_name, salary, dept_rank\nFROM ranked_emps\nWHERE dept_rank <= 2\nORDER BY dept_name ASC, dept_rank ASC, full_name ASC;',
+        checkOrder: true,
+        hint1: 'You cannot filter a window function in WHERE directly in the same SELECT—filter WHERE dept_rank <= 2 in the outer query, then ORDER BY.',
+        hint2: 'WHERE dept_rank <= 2 ORDER BY dept_name ASC, dept_rank ASC, full_name ASC;',
+        coachTip: 'Know the tie-breaking difference for interviews: ROW_NUMBER gives 1,2,3; RANK gives 1,1,3 (skips 2); DENSE_RANK gives 1,1,2 (no gaps)!'
+      },
+      {
+        id: 'm6-l2', module: 'Module 6: Window Functions', moduleIdx: 6, difficulty: 'Advanced',
+        title: '6.2 Cumulative Running Total Revenue',
+        tables: ['orders'],
+        concept: 'Adding ORDER BY inside SUM(x) OVER (ORDER BY date) turns a total into a cumulative running total from the first row up to the current row.',
+        syntax: 'SELECT month, monthly_rev,\n       SUM(monthly_rev) OVER (ORDER BY month) AS running_total\nFROM monthly_sales;',
+        task: "Aggregate completed order revenue by month using STRFTIME('%Y-%m', order_date) AS order_month, then compute running_revenue (cumulative SUM ordered by order_month). Return order_month, monthly_revenue, and running_revenue, ordered by order_month ASC.",
+        requirements: ['Columns: order_month, monthly_revenue, running_revenue', "Only status = 'completed'", 'Ordered by order_month ASC'],
+        starter: "WITH monthly AS (\n  SELECT\n    STRFTIME('%Y-%m', order_date) AS order_month,\n    SUM(quantity * unit_price) AS monthly_revenue\n  FROM orders\n  WHERE status = 'completed'\n  GROUP BY STRFTIME('%Y-%m', order_date)\n)\nSELECT\n  order_month,\n  monthly_revenue,\n  \nFROM monthly\nORDER BY order_month ASC;",
+        solution: "WITH monthly AS (\n  SELECT\n    STRFTIME('%Y-%m', order_date) AS order_month,\n    SUM(quantity * unit_price) AS monthly_revenue\n  FROM orders\n  WHERE status = 'completed'\n  GROUP BY STRFTIME('%Y-%m', order_date)\n)\nSELECT\n  order_month,\n  monthly_revenue,\n  SUM(monthly_revenue) OVER (ORDER BY order_month ASC) AS running_revenue\nFROM monthly\nORDER BY order_month ASC;",
+        checkOrder: true,
+        hint1: 'Add SUM(monthly_revenue) OVER (ORDER BY order_month ASC) AS running_revenue in the outer SELECT.',
+        hint2: 'SUM(monthly_revenue) OVER (ORDER BY order_month ASC) AS running_revenue',
+        coachTip: 'Running totals appear in ~85% of analytics SQL interviews! Always aggregate to the exact time grain (month) first before applying the window SUM.'
+      },
+      {
+        id: 'm6-l3', module: 'Module 6: Window Functions', moduleIdx: 6, difficulty: 'Advanced',
+        title: '6.3 Month-over-Month Growth with LAG()',
+        tables: ['orders'],
+        concept: 'LAG(col, 1) OVER (ORDER BY period) looks backward to the previous row\'s value—ideal for MoM/YoY deltas without slow self-joins.',
+        syntax: 'LAG(monthly_revenue, 1) OVER (ORDER BY order_month) AS prev_month_rev',
+        task: "Using completed orders grouped by STRFTIME('%Y-%m', order_date) AS order_month, return order_month, monthly_revenue, prev_revenue (LAG), and mom_diff (monthly_revenue - prev_revenue), ordered by order_month ASC.",
+        requirements: ['Columns: order_month, monthly_revenue, prev_revenue, mom_diff', "Only status = 'completed'", 'First month prev_revenue and mom_diff should be NULL', 'Ordered by order_month ASC'],
+        starter: "WITH monthly AS (\n  SELECT\n    STRFTIME('%Y-%m', order_date) AS order_month,\n    SUM(quantity * unit_price) AS monthly_revenue\n  FROM orders\n  WHERE status = 'completed'\n  GROUP BY STRFTIME('%Y-%m', order_date)\n),\nwith_lag AS (\n  SELECT\n    order_month,\n    monthly_revenue,\n    LAG(monthly_revenue, 1) OVER (ORDER BY order_month ASC) AS prev_revenue\n  FROM monthly\n)\nSELECT\n  order_month,\n  monthly_revenue,\n  prev_revenue,\n  \nFROM with_lag\nORDER BY order_month ASC;",
+        solution: "WITH monthly AS (\n  SELECT\n    STRFTIME('%Y-%m', order_date) AS order_month,\n    SUM(quantity * unit_price) AS monthly_revenue\n  FROM orders\n  WHERE status = 'completed'\n  GROUP BY STRFTIME('%Y-%m', order_date)\n),\nwith_lag AS (\n  SELECT\n    order_month,\n    monthly_revenue,\n    LAG(monthly_revenue, 1) OVER (ORDER BY order_month ASC) AS prev_revenue\n  FROM monthly\n)\nSELECT\n  order_month,\n  monthly_revenue,\n  prev_revenue,\n  monthly_revenue - prev_revenue AS mom_diff\nFROM with_lag\nORDER BY order_month ASC;",
+        checkOrder: true,
+        hint1: 'In the final SELECT, compute monthly_revenue - prev_revenue AS mom_diff.',
+        hint2: 'SELECT order_month, monthly_revenue, prev_revenue, monthly_revenue - prev_revenue AS mom_diff FROM with_lag ORDER BY order_month ASC;',
+        coachTip: 'Notice how chaining two CTEs (monthly → with_lag) lets you compute mom_diff cleanly without repeating the LAG(...) expression twice!'
+      },
+
+      // MODULE 7: REAL-WORLD INTERVIEW BOSS CHALLENGES
+      {
+        id: 'm7-l1', module: 'Module 7: Interview Bosses', moduleIdx: 7, difficulty: 'Boss',
+        title: '7.1 Top Spender Per Country',
+        tables: ['customers', 'orders'],
+        concept: 'Combine Multi-Table JOIN + GROUP BY + Window Ranking in a chained CTE pipeline to find the #1 customer in every country.',
+        syntax: 'WITH spend AS (...), ranked AS (SELECT *, RANK() OVER (PARTITION BY country ORDER BY total_spend DESC) AS rnk FROM spend)\nSELECT ... FROM ranked WHERE rnk = 1;',
+        task: "Find the highest-spending customer in each country based on completed orders. Return country, customer_name, and total_spend, ordered by total_spend DESC.",
+        requirements: ['Columns: country, customer_name, total_spend', "Only status = 'completed'", 'Top 1 per country (RANK() = 1)', 'Ordered by total_spend DESC'],
+        starter: "WITH country_spend AS (\n  SELECT\n    c.country,\n    c.name AS customer_name,\n    SUM(o.quantity * o.unit_price) AS total_spend\n  FROM customers c\n  INNER JOIN orders o ON c.customer_id = o.customer_id\n  WHERE o.status = 'completed'\n  GROUP BY c.country, c.name\n),\nranked AS (\n  SELECT\n    country,\n    customer_name,\n    total_spend,\n    RANK() OVER (PARTITION BY country ORDER BY total_spend DESC) AS rnk\n  FROM country_spend\n)\nSELECT \nFROM ranked\n",
+        solution: "WITH country_spend AS (\n  SELECT\n    c.country,\n    c.name AS customer_name,\n    SUM(o.quantity * o.unit_price) AS total_spend\n  FROM customers c\n  INNER JOIN orders o ON c.customer_id = o.customer_id\n  WHERE o.status = 'completed'\n  GROUP BY c.country, c.name\n),\nranked AS (\n  SELECT\n    country,\n    customer_name,\n    total_spend,\n    RANK() OVER (PARTITION BY country ORDER BY total_spend DESC) AS rnk\n  FROM country_spend\n)\nSELECT country, customer_name, total_spend\nFROM ranked\nWHERE rnk = 1\nORDER BY total_spend DESC;",
+        checkOrder: true,
+        hint1: 'Select country, customer_name, total_spend FROM ranked WHERE rnk = 1 ORDER BY total_spend DESC.',
+        hint2: 'SELECT country, customer_name, total_spend FROM ranked WHERE rnk = 1 ORDER BY total_spend DESC;',
+        coachTip: 'Using RANK() instead of ROW_NUMBER() ensures that if two customers tie for #1 in a country, neither is arbitrarily dropped!'
+      },
+      {
+        id: 'm7-l2', module: 'Module 7: Interview Bosses', moduleIdx: 7, difficulty: 'Boss',
+        title: '7.2 Order Status Conversion Pivot by Tier',
+        tables: ['customers', 'orders'],
+        concept: 'Conditional aggregation with SUM(CASE WHEN ... THEN 1 ELSE 0 END) builds executive funnel/conversion tables in a single scan without subqueries.',
+        syntax: "SUM(CASE WHEN o.status = 'completed' THEN 1 ELSE 0 END) AS completed_orders",
+        task: "For each customer tier, compute total_orders, completed_orders, and completion_rate_pct (ROUND(100.0 * completed_orders / total_orders, 1)). Return tier, total_orders, completed_orders, and completion_rate_pct, ordered by completion_rate_pct DESC.",
+        requirements: ['Columns: tier, total_orders, completed_orders, completion_rate_pct', 'Join customers and orders', 'Ordered by completion_rate_pct DESC'],
+        starter: "WITH tier_stats AS (\n  SELECT\n    c.tier,\n    COUNT(*) AS total_orders,\n    SUM(CASE WHEN o.status = 'completed' THEN 1 ELSE 0 END) AS completed_orders\n  FROM customers c\n  INNER JOIN orders o ON c.customer_id = o.customer_id\n  GROUP BY c.tier\n)\nSELECT\n  tier,\n  total_orders,\n  completed_orders,\n  \nFROM tier_stats\nORDER BY completion_rate_pct DESC;",
+        solution: "WITH tier_stats AS (\n  SELECT\n    c.tier,\n    COUNT(*) AS total_orders,\n    SUM(CASE WHEN o.status = 'completed' THEN 1 ELSE 0 END) AS completed_orders\n  FROM customers c\n  INNER JOIN orders o ON c.customer_id = o.customer_id\n  GROUP BY c.tier\n)\nSELECT\n  tier,\n  total_orders,\n  completed_orders,\n  ROUND(100.0 * completed_orders / total_orders, 1) AS completion_rate_pct\nFROM tier_stats\nORDER BY completion_rate_pct DESC;",
+        checkOrder: true,
+        hint1: 'Compute ROUND(100.0 * completed_orders / total_orders, 1) AS completion_rate_pct.',
+        hint2: 'ROUND(100.0 * completed_orders / total_orders, 1) AS completion_rate_pct',
+        coachTip: 'Pro tip for PostgreSQL/SQLite interviews: always multiply by 100.0 (float) BEFORE dividing so integer division doesn\'t truncate 18/24 to 0!'
+      },
+      {
+        id: 'm7-l3', module: 'Module 7: Interview Bosses', moduleIdx: 7, difficulty: 'Boss',
+        title: '7.3 Above-Department-Average Earner Analysis',
+        tables: ['employees', 'departments'],
+        concept: 'Using AVG(salary) OVER (PARTITION BY dept_id) attaches each employee\'s department average right alongside their own salary—enabling clean row-vs-group comparisons in a single pass.',
+        syntax: 'AVG(e.salary) OVER (PARTITION BY e.dept_id) AS dept_avg',
+        task: 'Find all employees who earn strictly MORE than their own department\'s average salary. Return dept_name, full_name, salary, and dept_avg (rounded to 0 decimals), ordered by dept_name ASC, salary DESC.',
+        requirements: ['Columns: dept_name, full_name, salary, dept_avg', 'Compare salary > dept_avg using a window function in a CTE', 'Ordered by dept_name ASC, salary DESC'],
+        starter: 'WITH emp_dept_stats AS (\n  SELECT\n    d.dept_name,\n    e.full_name,\n    e.salary,\n    ROUND(AVG(e.salary) OVER (PARTITION BY e.dept_id), 0) AS dept_avg\n  FROM employees e\n  INNER JOIN departments d ON e.dept_id = d.dept_id\n)\nSELECT dept_name, full_name, salary, dept_avg\nFROM emp_dept_stats\n',
+        solution: 'WITH emp_dept_stats AS (\n  SELECT\n    d.dept_name,\n    e.full_name,\n    e.salary,\n    ROUND(AVG(e.salary) OVER (PARTITION BY e.dept_id), 0) AS dept_avg\n  FROM employees e\n  INNER JOIN departments d ON e.dept_id = d.dept_id\n)\nSELECT dept_name, full_name, salary, dept_avg\nFROM emp_dept_stats\nWHERE salary > dept_avg\nORDER BY dept_name ASC, salary DESC;',
+        checkOrder: true,
+        hint1: 'Filter WHERE salary > dept_avg in the outer query and ORDER BY dept_name ASC, salary DESC.',
+        hint2: 'WHERE salary > dept_avg ORDER BY dept_name ASC, salary DESC;',
+        coachTip: 'Window function mastery unlocked! Comparing a row against its partition average in one pass is faster and cleaner than a correlated subquery.'
+      }
+    ];
+
+    // =========================================================================
+    // 4. INTELLIGENT ANSWER VETTING & COACHING ENGINE
+    // =========================================================================
+    function vetSubmission(userSql, lesson) {
+      const advice = [];
+      const upperSql = userSql.toUpperCase();
+
+      // Static pattern diagnostics (runs even before/alongside execution)
+      if (/=\s*NULL\b|!=\s*NULL\b|<>\s*NULL\b/i.test(userSql)) {
+        advice.push({
+          type: 'warn',
+          title: 'Three-Valued Logic Bug (= NULL)',
+          body: 'In SQL, comparing anything to NULL with = or != evaluates to UNKNOWN, never TRUE. Always use IS NULL or IS NOT NULL.'
+        });
+      }
+      if (/SELECT\s+\*/i.test(userSql) && !/SELECT\s+\*/i.test(lesson.solution)) {
+        advice.push({
+          type: 'tip',
+          title: 'Avoid SELECT * in Production & Interviews',
+          body: 'Explicitly list only the required columns. SELECT * breaks downstream pipelines when schemas change and prevents covering-index scans.'
+        });
+      }
+      if (/GROUP\s+BY[\s\S]*\bWHERE\b/i.test(userSql) && !/WITH\b/i.test(userSql)) {
+        advice.push({
+          type: 'warn',
+          title: 'SQL Clause Order Check',
+          body: 'WHERE must come BEFORE GROUP BY. Remember the syntax order: SELECT → FROM → JOIN → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT.'
+        });
+      }
+
+      // 1. Execute user query
+      let userRes;
+      try {
+        userRes = SQL0Engine.execute(userSql);
+      } catch (err) {
+        return {
+          status: 'error',
+          headline: 'Syntax or Runtime Error',
+          summary: err.message,
+          advice: [
+            ...advice,
+            {
+              type: 'error',
+              title: 'How to Fix It',
+              body: getFriendlyErrorAdvice(err.message)
+            }
+          ],
+          userRes: null,
+          expectedRes: SQL0Engine.execute(lesson.solution)
+        };
+      }
+
+      // 2. Execute reference solution
+      const expectedRes = SQL0Engine.execute(lesson.solution);
+
+      // 3. Compare columns
+      const uCols = userRes.columns.map(c => c.toLowerCase());
+      const eCols = expectedRes.columns.map(c => c.toLowerCase());
+      const colCountMatch = uCols.length === eCols.length;
+      const colNamesExact = colCountMatch && uCols.every((c, i) => c === eCols[i]);
+
+      if (!colCountMatch) {
+        advice.push({
+          type: 'warn',
+          title: `Column Count Mismatch (Got ${uCols.length}, Expected ${eCols.length})`,
+          body: `Expected columns: ${expectedRes.columns.join(', ')}. Your query returned: ${userRes.columns.join(', ')}.`
+        });
+      } else if (!colNamesExact) {
+        advice.push({
+          type: 'warn',
+          title: 'Column Alias Mismatch',
+          body: `Expected exact column names: ${expectedRes.columns.join(', ')}. Yours were: ${userRes.columns.join(', ')}. Use AS to match the requested aliases.`
+        });
+      }
+
+      // 4. Compare rows & values
+      const normVal = v => {
+        if (v === null || v === undefined) return 'NULL';
+        if (typeof v === 'number') return Number(v.toFixed(2));
+        return String(v);
+      };
+      const rowToTuple = (row, cols) => cols.map(c => normVal(row[c]));
+      const tuplesEqual = (a, b) => a.length === b.length && a.every((v, i) => {
+        if (typeof v === 'number' && typeof b[i] === 'number') return Math.abs(v - b[i]) <= 0.015;
+        return v === b[i];
+      });
+
+      const uTuples = userRes.rows.map(r => rowToTuple(r, userRes.columns));
+      const eTuples = expectedRes.rows.map(r => rowToTuple(r, expectedRes.columns));
+
+      const rowCountMatch = uTuples.length === eTuples.length;
+      let orderedMatch = false;
+      let unorderedMatch = false;
+
+      if (colCountMatch && rowCountMatch) {
+        orderedMatch = uTuples.every((ut, i) => tuplesEqual(ut, eTuples[i]));
+        const uSorted = [...uTuples].map(t => JSON.stringify(t)).sort();
+        const eSorted = [...eTuples].map(t => JSON.stringify(t)).sort();
+        unorderedMatch = uSorted.every((s, i) => s === eSorted[i]);
+      }
+
+      // Determine final verdict
+      const valuesPassed = lesson.checkOrder ? orderedMatch : unorderedMatch;
+
+      if (colNamesExact && valuesPassed) {
+        // PASS! Give targeted pro-level coaching
+        const proNotes = [];
+        if (/\bWITH\b/i.test(userSql)) {
+          proNotes.push({ type: 'pass', title: 'Clean Modular Structure', body: 'Great use of a CTE (WITH) to keep multi-step logic readable.' });
+        }
+        if (/\bOVER\s*\(/i.test(userSql)) {
+          proNotes.push({ type: 'pass', title: 'Window Function Execution', body: 'Solid single-pass analytical window function without unnecessary self-joins.' });
+        }
+        proNotes.push({ type: 'tip', title: 'Coach Takeaway', body: lesson.coachTip });
+
+        return {
+          status: 'pass',
+          headline: 'Passed — Exact Match!',
+          summary: `Returned ${userRes.rows.length} row(s) matching all expected columns, values${lesson.checkOrder ? ', and sort order' : ''} in ${userRes.elapsedMs} ms.`,
+          advice: [...advice, ...proNotes],
+          userRes,
+          expectedRes
+        };
+      }
+
+      // Close / Partial Match diagnostics
+      if (!rowCountMatch) {
+        const diff = userRes.rows.length - expectedRes.rows.length;
+        let reason = diff > 0
+          ? `Your query returned ${diff} extra row(s). Check your WHERE filter, HAVING condition, LIMIT, or whether a JOIN is multiplying rows.`
+          : `Your query is missing ${Math.abs(diff)} row(s). Check if an INNER JOIN dropped unmatched rows (try LEFT JOIN) or if a WHERE condition is too strict.`;
+        if (/LEFT\s+JOIN/i.test(lesson.solution) && !/LEFT\s+JOIN|NOT\s+EXISTS/i.test(userSql)) {
+          reason = 'Hint: This challenge requires preserving unmatched rows—consider using LEFT JOIN ... WHERE right_col IS NULL.';
+        }
+        advice.push({
+          type: 'warn',
+          title: `Row Count Mismatch (Got ${userRes.rows.length}, Expected ${expectedRes.rows.length})`,
+          body: reason
+        });
+      } else if (unorderedMatch && !orderedMatch && lesson.checkOrder) {
+        advice.push({
+          type: 'warn',
+          title: 'Right Data, Wrong Sort Order!',
+          body: 'Every row and value matches, but the ordering differs. Add or check your ORDER BY clause (ASC vs DESC and tie-breaker columns).'
+        });
+      } else if (colCountMatch && rowCountMatch && !colNamesExact && valuesPassed) {
+        // Values match, only aliases differ
+        return {
+          status: 'close',
+          headline: 'Almost There — Fix Column Aliases',
+          summary: 'Your data values are 100% right! Just rename the output columns with AS to match the prompt requirements.',
+          advice,
+          userRes,
+          expectedRes
+        };
+      } else if (colCountMatch && rowCountMatch) {
+        // Find first differing row
+        let diffIdx = uTuples.findIndex((ut, i) => !tuplesEqual(ut, eTuples[i]));
+        if (diffIdx >= 0) {
+          advice.push({
+            type: 'warn',
+            title: `Value Mismatch at Row #${diffIdx + 1}`,
+            body: `Got [${uTuples[diffIdx].join(', ')}] vs expected [${eTuples[diffIdx].join(', ')}]. Double-check your calculations, rounding, or filter conditions.`
+          });
+        }
+      }
+
+      return {
+        status: 'fail',
+        headline: 'Output Does Not Match Expected Result',
+        summary: `Executed in ${userRes.elapsedMs} ms (${userRes.rows.length} rows returned vs ${expectedRes.rows.length} expected). Review the coaching notes below.`,
+        advice,
+        userRes,
+        expectedRes
+      };
+    }
+
+    function getFriendlyErrorAdvice(msg) {
+      if (/not found/i.test(msg) && /Table/i.test(msg)) {
+        return 'Double-check the table name against the Schema tab: departments, employees, customers, products, or orders.';
+      }
+      if (/Column/i.test(msg) && /not found/i.test(msg)) {
+        return 'Verify the exact column name in the Schema tab, or check that you didn\'t reference a SELECT alias inside WHERE (WHERE runs before SELECT!).';
+      }
+      if (/expected/i.test(msg) || /Unexpected token/i.test(msg)) {
+        return 'Check for missing commas between columns, unclosed parentheses/quotes, or clauses placed out of order (SELECT → FROM → JOIN → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT).';
+      }
+      return 'Check your SQL syntax, parentheses, and table/column names, then run again.';
+    }
+
+    // =========================================================================
+    // 5. GROUNDED CHEAT SHEET & CURATED RESOURCES DATA
+    // =========================================================================
+    const EXECUTION_ORDER = [
+      { step: 1, clause: 'FROM / JOIN', desc: 'Load & join source tables' },
+      { step: 2, clause: 'WHERE', desc: 'Filter individual rows' },
+      { step: 3, clause: 'GROUP BY', desc: 'Collapse rows into groups' },
+      { step: 4, clause: 'HAVING', desc: 'Filter aggregated groups' },
+      { step: 5, clause: 'SELECT', desc: 'Project cols & aliases' },
+      { step: 6, clause: 'WINDOW', desc: 'Evaluate OVER (...) frames' },
+      { step: 7, clause: 'DISTINCT', desc: 'Remove duplicate rows' },
+      { step: 8, clause: 'ORDER BY', desc: 'Sort final output' },
+      { step: 9, clause: 'LIMIT', desc: 'Trim to top N rows' }
+    ];
+
+    const CHEAT_SHEET_CARDS = [
+      {
+        category: 'filtering',
+        title: 'Filtering Operators & NULL Three-Valued Logic',
+        badge: 'CORE',
+        summary: 'NULL represents unknown. Never write col = NULL—always use IS NULL / IS NOT NULL and COALESCE(col, fallback).',
+        code: `SELECT full_name, COALESCE(bonus, 0) AS bonus_safe\nFROM employees\nWHERE salary BETWEEN 100000 AND 150000\n  AND role LIKE '%Engineer%'\n  AND bonus IS NOT NULL;`,
+        notes: ['IN (...) matches a list cleanly; avoid NOT IN with nullable subqueries.', 'LIKE uses % (0+ chars) and _ (1 char); ILIKE is case-insensitive.']
+      },
+      {
+        category: 'joins',
+        title: 'JOIN Matrix & Anti-Join Pattern',
+        badge: 'INTERVIEW',
+        summary: 'INNER keeps matches; LEFT keeps all left rows (NULLs on right); Anti-Join finds unmatched records safely.',
+        code: `-- Customers who have NEVER placed an order\nSELECT c.customer_id, c.name, c.tier\nFROM customers c\nLEFT JOIN orders o ON c.customer_id = o.customer_id\nWHERE o.order_id IS NULL;`,
+        notes: ['Watch for join fan-out: joining Many-to-Many before SUM() multiplies totals.', 'Self-joins compare hierarchical rows (e.g., employee vs manager).']
+      },
+      {
+        category: 'aggregation',
+        title: 'GROUP BY, HAVING & Conditional CASE Pivot',
+        badge: 'ANALYTICS',
+        summary: 'Filter raw rows in WHERE, filter grouped aggregates in HAVING, and pivot categories in one scan with CASE WHEN.',
+        code: `SELECT\n  c.tier,\n  COUNT(*) AS total_orders,\n  SUM(CASE WHEN o.status = 'completed' THEN 1 ELSE 0 END) AS completed,\n  SUM(CASE WHEN o.status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled\nFROM customers c\nINNER JOIN orders o ON c.customer_id = o.customer_id\nGROUP BY c.tier\nHAVING COUNT(*) >= 2;`,
+        notes: ['COUNT(*) counts NULLs; COUNT(col) ignores NULLs; COUNT(DISTINCT col) counts unique non-nulls.', 'Multiply by 100.0 before dividing to prevent integer division truncation.']
+      },
+      {
+        category: 'windows',
+        title: 'Ranking Windows: ROW_NUMBER vs RANK vs DENSE_RANK',
+        badge: 'TOP-N',
+        summary: 'Use window functions inside a CTE to rank rows within partitions without collapsing detail rows.',
+        code: `SELECT\n  dept_id,\n  full_name,\n  salary,\n  ROW_NUMBER() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rn,\n  RANK()       OVER (PARTITION BY dept_id ORDER BY salary DESC) AS rnk,\n  DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS drnk\nFROM employees;`,
+        notes: ['Ties: ROW_NUMBER → 1,2,3 | RANK → 1,1,3 | DENSE_RANK → 1,1,2.', 'Filter window results in an outer SELECT (WHERE runs before WINDOW).']
+      },
+      {
+        category: 'windows',
+        title: 'Running Totals & Period-over-Period LAG / LEAD',
+        badge: 'TIME SERIES',
+        summary: 'ORDER BY inside SUM() OVER (...) creates a cumulative total; LAG() fetches the prior period in a single pass.',
+        code: `WITH monthly AS (\n  SELECT STRFTIME('%Y-%m', order_date) AS m,\n         SUM(quantity * unit_price) AS rev\n  FROM orders WHERE status = 'completed'\n  GROUP BY STRFTIME('%Y-%m', order_date)\n)\nSELECT m, rev,\n       SUM(rev) OVER (ORDER BY m) AS running_rev,\n       LAG(rev, 1) OVER (ORDER BY m) AS prev_rev\nFROM monthly ORDER BY m;`,
+        notes: ['LAG(col, 1, 0) provides a default 0 instead of NULL for the first row.', 'Much faster than self-joining a table on date - 1 month.']
+      },
+      {
+        category: 'ctes',
+        title: 'Chained CTEs & Set Operations (UNION ALL)',
+        badge: 'MODULAR',
+        summary: 'Use WITH to break complex problems into single-purpose stages. Prefer UNION ALL over UNION when deduplication is unnecessary.',
+        code: `WITH high_earners AS (\n  SELECT full_name, salary, 'High' AS band FROM employees WHERE salary >= 140000\n),\nentry_earners AS (\n  SELECT full_name, salary, 'Core' AS band FROM employees WHERE salary < 95000\n)\nSELECT * FROM high_earners\nUNION ALL\nSELECT * FROM entry_earners\nORDER BY salary DESC;`,
+        notes: ['UNION removes duplicates (requires a sort/hash); UNION ALL appends directly.', 'All branches in UNION must return the same number of columns.']
+      },
+      {
+        category: 'execution',
+        title: 'Why Aliases Work in ORDER BY But Fail in WHERE',
+        badge: 'GOTCHA',
+        summary: 'Because WHERE executes at Step 2 and SELECT executes at Step 5, column aliases defined in SELECT do not exist yet in WHERE.',
+        code: `-- Repeat expression in WHERE, reuse alias in ORDER BY\nSELECT order_id, quantity * unit_price AS rev\nFROM orders\nWHERE quantity * unit_price > 4000\nORDER BY rev DESC;`,
+        notes: ['To reuse a computed expression cleanly in WHERE, wrap it in a CTE.', 'HAVING runs at Step 4—before SELECT aliases in standard PostgreSQL/SQL Server.']
+      },
+      {
+        category: 'performance',
+        title: 'Indexing & Avoiding Index Obfuscation (Use The Index, Luke)',
+        badge: 'PERFORMANCE',
+        summary: 'Wrapping an indexed column in a function (like YEAR(order_date) = 2025 or UPPER(name) = ...) disables B-tree index lookups and forces a full table scan.',
+        code: `-- Index-friendly range predicate (SARGable)\nSELECT order_id, order_date, status\nFROM orders\nWHERE order_date >= '2025-03-01'\n  AND order_date <  '2025-04-01'\nORDER BY order_date;`,
+        notes: ['Prefer range predicates (>= and <) over YEAR(date) = 2025.', 'Leading wildcards LIKE \'%foo\' cannot use a standard B-tree index; prefix LIKE \'foo%\' can.']
+      }
+    ];
+
+    const CURATED_RESOURCES = [
+      {
+        name: 'SQLBolt',
+        url: 'https://sqlbolt.com/',
+        price: '100% Free',
+        account: 'No account',
+        problems: '18 interactive lessons',
+        engine: 'SQLite (browser)',
+        tags: ['free'],
+        bestFor: 'Fastest zero-friction interactive start for SELECT, WHERE, JOINs, and GROUP BY.'
+      },
+      {
+        name: 'PostgreSQL Exercises (PGExercises)',
+        url: 'https://pgexercises.com/',
+        price: '100% Free',
+        account: 'No account',
+        problems: '71 exercises (7 topics)',
+        engine: 'PostgreSQL',
+        tags: ['free', 'deepdive'],
+        bestFor: 'Learning real PostgreSQL by doing on a unified relational dataset with detailed explanations.'
+      },
+      {
+        name: 'Mode SQL Tutorial',
+        url: 'https://mode.com/sql-tutorial/',
+        price: '100% Free',
+        account: 'No account to read',
+        problems: 'Basic → Advanced tracks',
+        engine: 'Analytics SQL',
+        tags: ['free', 'deepdive'],
+        bestFor: 'Real-world data analytics patterns: pivoting, data cleaning, subqueries, and window functions.'
+      },
+      {
+        name: 'SQLZoo',
+        url: 'https://sqlzoo.net/',
+        price: '100% Free',
+        account: 'No account',
+        problems: '12+ tutorials, 9 quizzes',
+        engine: 'MySQL',
+        tags: ['free'],
+        bestFor: 'Classic self-paced wiki-style drills from basic SELECTs to nested subqueries.'
+      },
+      {
+        name: 'LeetCode Top SQL 50',
+        url: 'https://leetcode.com/studyplan/top-sql-50/',
+        price: 'Free plan (Premium extra)',
+        account: 'Account required',
+        problems: '50 curated questions',
+        engine: 'MySQL, PostgreSQL',
+        tags: ['interview'],
+        bestFor: 'The canonical structured interview study plan covering every standard SQL round pattern.'
+      },
+      {
+        name: 'DataLemur',
+        url: 'https://datalemur.com/',
+        price: 'Free tier / $15 mo',
+        account: 'No account to run',
+        problems: '100 problems (55 free)',
+        engine: 'PostgreSQL 14 / MySQL',
+        tags: ['interview'],
+        bestFor: 'Real data science & analytics SQL interview questions from top tech companies.'
+      },
+      {
+        name: 'StrataScratch',
+        url: 'https://www.stratascratch.com/',
+        price: 'Free tier / $19 mo',
+        account: 'Account required',
+        problems: '1,000+ company questions',
+        engine: 'PostgreSQL, MySQL',
+        tags: ['interview'],
+        bestFor: 'Massive bank of company-tagged real-world SQL and Python interview questions.'
+      },
+      {
+        name: 'SQL-Practice.com',
+        url: 'https://www.sql-practice.com/',
+        price: '100% Free (ad-supported)',
+        account: 'No account',
+        problems: '69 browser problems',
+        engine: 'SQLite (browser)',
+        tags: ['free', 'interview'],
+        bestFor: 'Instant browser SQL terminal on hospital & Northwind datasets with difficulty filters.'
+      },
+      {
+        name: 'HackerRank SQL',
+        url: 'https://www.hackerrank.com/domains/sql',
+        price: '100% Free',
+        account: 'Account required',
+        problems: '58 challenges',
+        engine: 'MySQL, T-SQL, Oracle',
+        tags: ['free', 'interview'],
+        bestFor: 'Structured Easy/Medium/Hard SQL tracks with badges and dialect switching.'
+      },
+      {
+        name: 'Use The Index, Luke',
+        url: 'https://use-the-index-luke.com/',
+        price: '100% Free guide',
+        account: 'No account',
+        problems: 'Full indexing e-book',
+        engine: 'Postgres, MySQL, Oracle',
+        tags: ['free', 'deepdive'],
+        bestFor: 'The definitive developer bible on B-tree indexes, EXPLAIN plans, and avoiding slow queries.'
+      },
+      {
+        name: 'SQLQuest Advanced',
+        url: 'https://sqlquest.app/challenges/advanced/',
+        price: 'Free preview + Pro',
+        account: 'Account for Pro',
+        problems: '86 hard challenges',
+        engine: 'SQL',
+        tags: ['interview', 'deepdive'],
+        bestFor: 'Hard window functions, gaps & islands, retention cohorts, and multi-step CTE drills.'
+      }
+    ];
+
+    // =========================================================================
+    // 6. APP STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = 'index0_sql_studio_v1';
+    let state = {
+      activeView: 'learn',
+      activeLessonId: CURRICULUM[0].id,
+      completedIds: [],
+      drafts: {},
+      theme: 'dark',
+      activeOutTab: 'feedback',
+      activeSchemaTable: 'employees',
+      resourceFilter: 'all'
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          activeLessonId: state.activeLessonId,
+          completedIds: state.completedIds,
+          drafts: state.drafts,
+          theme: state.theme
+        }));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 7. UI HELPERS & RENDERERS
+    // =========================================================================
+    function showToast(msg, type = 'info') {
+      const wrap = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = {
+        pass: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300',
+        warn: 'bg-amber-500/15 border-amber-500/40 text-amber-300',
+        error: 'bg-rose-500/15 border-rose-500/40 text-rose-300',
+        info: 'bg-zinc-900 border-zinc-700 text-zinc-100'
+      };
+      el.className = `toast-enter pointer-events-auto px-3.5 py-2 rounded-lg border text-xs font-medium shadow-lg backdrop-blur ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => { el.remove(); }, 2800);
+    }
+
+    function escapeHtml(val) {
+      if (val === null || val === undefined) return '<span class="text-mut italic">NULL</span>';
+      return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderDataTable(columns, rows, maxRows = 100) {
+      if (!columns || !columns.length) return '<p class="text-xs text-mut p-3">No columns returned.</p>';
+      if (!rows.length) {
+        return `<div class="border hairline rounded-lg overflow-hidden"><table class="data-table w-full text-left border-collapse font-mono text-xs">
+          <thead><tr>${columns.map(c => `<th class="px-3 py-2 border-b hairline text-sec font-medium">${escapeHtml(c)}</th>`).join('')}</tr></thead>
+        </table><p class="text-xs text-mut p-4 text-center">Query succeeded — 0 rows returned.</p></div>`;
+      }
+      const slice = rows.slice(0, maxRows);
+      return `<div class="border hairline rounded-lg overflow-x-auto">
+        <table class="data-table w-full text-left border-collapse font-mono text-[12px]">
+          <thead>
+            <tr>
+              <th class="px-2.5 py-2 border-b hairline text-mut font-normal w-9 text-right">#</th>
+              ${columns.map(c => `<th class="px-3 py-2 border-b hairline text-sec font-semibold whitespace-nowrap">${escapeHtml(c)}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border-hairline)]">
+            ${slice.map((r, idx) => `
+              <tr class="hover:bg-[var(--bg-hover)] transition-colors">
+                <td class="px-2.5 py-1.5 text-mut text-right select-none">${idx + 1}</td>
+                ${columns.map(c => {
+                  const v = r[c];
+                  const isNum = typeof v === 'number';
+                  return `<td class="px-3 py-1.5 whitespace-nowrap ${isNum ? 'text-sky-400' : ''}">${escapeHtml(v)}</td>`;
+                }).join('')}
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+    }
+
+    function renderTraceList(trace) {
+      if (!trace || !trace.length) return '<p class="text-xs text-mut">No execution trace available.</p>';
+      return trace.map(t => `
+        <div class="elevated border rounded-lg p-3 flex items-start gap-3">
+          <div class="w-6 h-6 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-[11px] font-bold flex items-center justify-center shrink-0">${t.step}</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-xs font-semibold text-sky-400">${escapeHtml(t.clause)}</span>
+              <span class="font-mono text-[11px] text-mut">${escapeHtml(t.rowsIn)} → <strong class="text-[var(--text-primary)]">${escapeHtml(t.rowsOut)} rows</strong></span>
+            </div>
+            <p class="text-xs text-sec mt-0.5">${escapeHtml(t.detail)}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateLineNumbers(textareaEl, gutterEl) {
+      const lines = textareaEl.value.split('\n').length;
+      let html = '';
+      for (let i = 1; i <= Math.max(lines, 8); i++) html += `<div>${i}</div>`;
+      gutterEl.innerHTML = html;
+    }
+
+    function formatSQL(sql) {
+      const kwBreak = /\b(SELECT|FROM|INNER JOIN|LEFT JOIN|RIGHT JOIN|FULL JOIN|CROSS JOIN|JOIN|WHERE|GROUP BY|HAVING|ORDER BY|LIMIT|OFFSET|UNION ALL|UNION|WITH)\b/gi;
+      let s = sql.trim().replace(/\s+/g, ' ');
+      s = s.replace(kwBreak, m => '\n' + m.toUpperCase());
+      s = s.replace(/\b(AND|OR)\b/gi, m => '\n  ' + m.toUpperCase());
+      s = s.replace(/\b(AS|ON|IN|IS|NOT|NULL|DISTINCT|DESC|ASC|CASE|WHEN|THEN|ELSE|END|OVER|PARTITION BY)\b/gi, m => m.toUpperCase());
+      return s.trim();
+    }
+
+    // =========================================================================
+    // 8. CURRICULUM & LESSON RENDERING
+    // =========================================================================
+    function updateGlobalProgress() {
+      const done = state.completedIds.length;
+      const total = CURRICULUM.length;
+      const pct = Math.round((done / total) * 100);
+      document.getElementById('globalProgressText').textContent = `${done}/${total}`;
+      document.getElementById('globalProgressBar').style.width = `${pct}%`;
+    }
+
+    function renderCurriculumSidebar() {
+      const container = document.getElementById('curriculumList');
+      const modules = [];
+      const map = new Map();
+      CURRICULUM.forEach(l => {
+        if (!map.has(l.module)) { map.set(l.module, []); modules.push(l.module); }
+        map.get(l.module).push(l);
+      });
+
+      container.innerHTML = modules.map(modName => {
+        const lessons = map.get(modName);
+        const modDone = lessons.filter(l => state.completedIds.includes(l.id)).length;
+        return `
+          <div class="rounded-lg border hairline overflow-hidden">
+            <div class="px-3 py-2 elevated flex items-center justify-between text-[11px] font-semibold text-sec">
+              <span class="truncate">${escapeHtml(modName)}</span>
+              <span class="font-mono text-[10px] ${modDone === lessons.length ? 'text-emerald-400' : 'text-mut'}">${modDone}/${lessons.length}</span>
+            </div>
+            <div class="divide-y divide-[var(--border-hairline)]">
+              ${lessons.map(l => {
+                const isActive = l.id === state.activeLessonId;
+                const isDone = state.completedIds.includes(l.id);
+                return `
+                  <button data-lesson-id="${l.id}" class="lesson-item w-full text-left px-3 py-2 text-xs flex items-center justify-between gap-2 hover:bg-[var(--bg-hover)] transition ${isActive ? 'active font-medium' : 'text-sec'}">
+                    <span class="truncate">${escapeHtml(l.title)}</span>
+                    <span class="shrink-0">
+                      ${isDone
+                        ? '<span class="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 inline-flex items-center justify-center text-[10px]">✓</span>'
+                        : '<span class="w-3.5 h-3.5 rounded-full border border-zinc-600 inline-block"></span>'}
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-lesson-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectLesson(btn.dataset.lessonId);
+          if (window.innerWidth < 1024) {
+            document.getElementById('curriculumSidebar').classList.add('hidden');
+          }
+        });
+      });
+    }
+
+    function getActiveLesson() {
+      return CURRICULUM.find(l => l.id === state.activeLessonId) || CURRICULUM[0];
+    }
+
+    function selectLesson(lessonId) {
+      state.activeLessonId = lessonId;
+      saveState();
+      const lesson = getActiveLesson();
+      const idx = CURRICULUM.findIndex(l => l.id === lesson.id);
+
+      document.getElementById('lessonModuleTag').textContent = lesson.module.toUpperCase();
+      const diffEl = document.getElementById('lessonDiffTag');
+      diffEl.textContent = lesson.difficulty.toUpperCase();
+      const diffColors = {
+        Beginner: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25',
+        Intermediate: 'bg-sky-500/15 text-sky-400 border-sky-500/25',
+        Advanced: 'bg-amber-500/15 text-amber-400 border-amber-500/25',
+        Boss: 'bg-rose-500/15 text-rose-400 border-rose-500/25'
+      };
+      diffEl.className = `font-mono text-[11px] px-2 py-0.5 rounded border ${diffColors[lesson.difficulty]}`;
+
+      const passed = state.completedIds.includes(lesson.id);
+      document.getElementById('lessonStatusBadge').classList.toggle('hidden', !passed);
+      document.getElementById('lessonTitle').textContent = lesson.title;
+      document.getElementById('lessonConcept').textContent = lesson.concept;
+      document.getElementById('lessonSyntax').textContent = lesson.syntax;
+      document.getElementById('lessonTask').textContent = lesson.task;
+      document.getElementById('lessonTablesHint').textContent = `Tables: ${lesson.tables.join(', ')}`;
+      document.getElementById('lessonRequirements').innerHTML = lesson.requirements.map(req =>
+        `<div class="flex items-center gap-2 text-xs text-sec"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span><span>${escapeHtml(req)}</span></div>`
+      ).join('');
+
+      // Expected preview
+      const expRes = SQL0Engine.execute(lesson.solution);
+      document.getElementById('expectedRowCount').textContent = `(${expRes.rows.length} rows)`;
+      document.getElementById('expectedPreviewWrap').innerHTML = `<div class="p-2">${renderDataTable(expRes.columns, expRes.rows)}</div>`;
+      document.getElementById('expectedPreviewWrap').classList.add('hidden');
+      document.getElementById('expectedChevron').style.transform = 'rotate(0deg)';
+
+      // Clear hints
+      document.getElementById('hintsContainer').innerHTML = '';
+
+      // Editor text
+      const editor = document.getElementById('sqlEditor');
+      editor.value = state.drafts[lesson.id] !== undefined ? state.drafts[lesson.id] : lesson.starter;
+      updateLineNumbers(editor, document.getElementById('sqlGutter'));
+
+      // Prev / Next state
+      document.getElementById('prevLessonBtn').disabled = idx === 0;
+      document.getElementById('nextLessonBtn').disabled = idx === CURRICULUM.length - 1;
+
+      // Reset output panel to ready state
+      document.getElementById('execMetaText').textContent = 'Ready';
+      document.getElementById('resultCountPill').classList.add('hidden');
+      document.getElementById('outpanel-feedback').innerHTML = `
+        <div class="elevated border rounded-lg p-4 text-xs text-sec flex items-start gap-3">
+          <i data-lucide="terminal" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+          <div>
+            <p class="font-medium text-[var(--text-primary)]">Ready for <span class="text-emerald-400">${escapeHtml(lesson.title)}</span></p>
+            <p class="mt-1 leading-relaxed">Write your SQL query above and press <code class="code-inline">Ctrl/⌘ + Enter</code> or click <strong>Submit &amp; Vet</strong> to run against SQL0 and receive instant feedback.</p>
+          </div>
+        </div>`;
+      document.getElementById('outpanel-results').innerHTML = '<p class="text-xs text-mut">Run your query to view rows.</p>';
+      document.getElementById('outpanel-trace').innerHTML = '<p class="text-xs text-mut">Run your query to inspect the logical execution pipeline.</p>';
+
+      renderCurriculumSidebar();
+      lucide.createIcons();
+    }
+
+    function switchOutTab(tabName) {
+      state.activeOutTab = tabName;
+      document.querySelectorAll('.out-tab-btn').forEach(btn => {
+        const active = btn.dataset.outtab === tabName;
+        btn.classList.toggle('bg-[var(--bg-elevated)]', active);
+        btn.classList.toggle('text-[var(--text-primary)]', active);
+        btn.classList.toggle('hairline', active);
+        btn.classList.toggle('text-sec', !active);
+        btn.classList.toggle('border-transparent', !active);
+      });
+      ['feedback', 'results', 'trace'].forEach(t => {
+        document.getElementById(`outpanel-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+    }
+
+    function runAndVet(vetMode = true) {
+      const lesson = getActiveLesson();
+      const sql = document.getElementById('sqlEditor').value;
+      state.drafts[lesson.id] = sql;
+      saveState();
+
+      if (!vetMode) {
+        try {
+          const res = SQL0Engine.execute(sql);
+          document.getElementById('execMetaText').textContent = `Ran in ${res.elapsedMs} ms · ${res.rows.length} rows`;
+          const pill = document.getElementById('resultCountPill');
+          pill.textContent = res.rows.length;
+          pill.classList.remove('hidden');
+          document.getElementById('outpanel-results').innerHTML = renderDataTable(res.columns, res.rows);
+          document.getElementById('outpanel-trace').innerHTML = renderTraceList(res.trace);
+          switchOutTab('results');
+          showToast(`Executed (${res.rows.length} rows)`, 'info');
+        } catch (err) {
+          document.getElementById('execMetaText').textContent = 'Error';
+          document.getElementById('outpanel-feedback').innerHTML = `
+            <div class="rounded-lg border border-rose-500/40 bg-rose-500/10 p-4 space-y-1.5">
+              <div class="text-xs font-semibold text-rose-400 flex items-center gap-1.5">
+                <i data-lucide="x-circle" class="w-4 h-4"></i><span>SQL Error</span>
+              </div>
+              <p class="font-mono text-xs text-rose-200">${escapeHtml(err.message)}</p>
+              <p class="text-xs text-sec pt-1">${escapeHtml(getFriendlyErrorAdvice(err.message))}</p>
+            </div>`;
+          switchOutTab('feedback');
+          lucide.createIcons();
+        }
+        return;
+      }
+
+      const verdict = vetSubmission(sql, lesson);
+      const pill = document.getElementById('resultCountPill');
+
+      if (verdict.userRes) {
+        document.getElementById('execMetaText').textContent = `${verdict.userRes.elapsedMs} ms · ${verdict.userRes.rows.length} rows`;
+        pill.textContent = verdict.userRes.rows.length;
+        pill.classList.remove('hidden');
+        document.getElementById('outpanel-results').innerHTML = renderDataTable(verdict.userRes.columns, verdict.userRes.rows);
+        document.getElementById('outpanel-trace').innerHTML = renderTraceList(verdict.userRes.trace);
+      } else {
+        document.getElementById('execMetaText').textContent = 'Syntax Error';
+        pill.classList.add('hidden');
+        document.getElementById('outpanel-results').innerHTML = '<p class="text-xs text-rose-400">Fix the syntax error to view query output.</p>';
+        document.getElementById('outpanel-trace').innerHTML = '<p class="text-xs text-mut">No trace generated due to syntax error.</p>';
+      }
+
+      if (verdict.status === 'pass') {
+        if (!state.completedIds.includes(lesson.id)) {
+          state.completedIds.push(lesson.id);
+          saveState();
+          updateGlobalProgress();
+          renderCurriculumSidebar();
+          document.getElementById('lessonStatusBadge').classList.remove('hidden');
+        }
+        showToast('Passed! Great SQL work.', 'pass');
+      } else if (verdict.status === 'close') {
+        showToast('Almost there — check aliases!', 'warn');
+      } else {
+        showToast('Not quite — see Coach Feedback', 'error');
+      }
+
+      const bannerStyle = {
+        pass: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300',
+        close: 'border-amber-500/40 bg-amber-500/10 text-amber-300',
+        fail: 'border-rose-500/40 bg-rose-500/10 text-rose-300',
+        error: 'border-rose-500/40 bg-rose-500/10 text-rose-300'
+      }[verdict.status];
+
+      const iconName = {
+        pass: 'check-circle-2',
+        close: 'alert-triangle',
+        fail: 'x-circle',
+        error: 'bug'
+      }[verdict.status];
+
+      const idx = CURRICULUM.findIndex(l => l.id === lesson.id);
+      const nextBtnHtml = (verdict.status === 'pass' && idx < CURRICULUM.length - 1)
+        ? `<button id="bannerNextBtn" class="mt-2 px-3 py-1.5 rounded-md bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-semibold transition inline-flex items-center gap-1.5">Next Lesson →</button>`
+        : '';
+
+      const adviceHtml = verdict.advice.map(a => {
+        const cardStyle = {
+          pass: 'border-emerald-500/25 bg-emerald-500/5',
+          tip: 'border-sky-500/25 bg-sky-500/5',
+          warn: 'border-amber-500/30 bg-amber-500/5',
+          error: 'border-rose-500/30 bg-rose-500/5'
+        }[a.type] || 'hairline';
+        const titleColor = {
+          pass: 'text-emerald-400',
+          tip: 'text-sky-400',
+          warn: 'text-amber-400',
+          error: 'text-rose-400'
+        }[a.type] || 'text-[var(--text-primary)]';
+        return `
+          <div class="rounded-lg border p-3 ${cardStyle}">
+            <div class="text-xs font-semibold ${titleColor}">${escapeHtml(a.title)}</div>
+            <p class="text-xs text-sec mt-1 leading-relaxed">${escapeHtml(a.body)}</p>
+          </div>`;
+      }).join('');
+
+      document.getElementById('outpanel-feedback').innerHTML = `
+        <div class="rounded-lg border p-3.5 ${bannerStyle}">
+          <div class="flex items-center gap-2 text-sm font-semibold">
+            <i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i>
+            <span>${escapeHtml(verdict.headline)}</span>
+          </div>
+          <p class="text-xs opacity-90 mt-1">${escapeHtml(verdict.summary)}</p>
+          ${nextBtnHtml}
+        </div>
+        <div class="space-y-2">${adviceHtml}</div>
+      `;
+
+      const bNext = document.getElementById('bannerNextBtn');
+      if (bNext) bNext.addEventListener('click', () => selectLesson(CURRICULUM[idx + 1].id));
+
+      switchOutTab('feedback');
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 9. SANDBOX, CHEAT SHEET, SCHEMA, RESOURCES RENDERERS
+    // =========================================================================
+    const SANDBOX_TEMPLATES = {
+      window: `SELECT\n  d.dept_name,\n  e.full_name,\n  e.salary,\n  DENSE_RANK() OVER (PARTITION BY d.dept_name ORDER BY e.salary DESC) AS dept_rank,\n  ROUND(AVG(e.salary) OVER (PARTITION BY d.dept_name), 0) AS dept_avg\nFROM employees e\nINNER JOIN departments d ON e.dept_id = d.dept_id\nORDER BY d.dept_name, dept_rank;`,
+      cte: `WITH monthly AS (\n  SELECT\n    STRFTIME('%Y-%m', order_date) AS month,\n    SUM(quantity * unit_price) AS revenue\n  FROM orders\n  WHERE status = 'completed'\n  GROUP BY STRFTIME('%Y-%m', order_date)\n),\nwith_lag AS (\n  SELECT\n    month,\n    revenue,\n    SUM(revenue) OVER (ORDER BY month) AS running_total,\n    LAG(revenue, 1) OVER (ORDER BY month) AS prev_month\n  FROM monthly\n)\nSELECT month, revenue, running_total, revenue - prev_month AS mom_change\nFROM with_lag\nORDER BY month;`,
+      antijoin: `SELECT c.customer_id, c.name, c.city, c.country, c.tier\nFROM customers c\nLEFT JOIN orders o ON c.customer_id = o.customer_id\nWHERE o.order_id IS NULL\nORDER BY c.customer_id;`,
+      pivot: `SELECT\n  p.category,\n  SUM(CASE WHEN o.status = 'completed' THEN o.quantity * o.unit_price ELSE 0 END) AS completed_rev,\n  SUM(CASE WHEN o.status = 'pending'   THEN o.quantity * o.unit_price ELSE 0 END) AS pending_rev,\n  SUM(CASE WHEN o.status = 'cancelled' THEN o.quantity * o.unit_price ELSE 0 END) AS cancelled_rev\nFROM products p\nINNER JOIN orders o ON p.product_id = o.product_id\nGROUP BY p.category\nORDER BY completed_rev DESC;`,
+      selfjoin: `SELECT\n  e.full_name AS employee,\n  e.salary AS emp_salary,\n  m.full_name AS manager,\n  m.salary AS mgr_salary,\n  e.salary - m.salary AS diff\nFROM employees e\nINNER JOIN employees m ON e.manager_id = m.emp_id\nWHERE e.salary > m.salary;`
+    };
+
+    function runSandboxQuery() {
+      const sql = document.getElementById('sandboxEditor').value;
+      try {
+        const res = SQL0Engine.execute(sql);
+        document.getElementById('sandboxStatus').textContent = `${res.elapsedMs} ms · ${res.rows.length} rows`;
+        document.getElementById('sandboxResults').innerHTML = renderDataTable(res.columns, res.rows);
+        document.getElementById('sandboxTrace').innerHTML = renderTraceList(res.trace);
+      } catch (err) {
+        document.getElementById('sandboxStatus').textContent = 'Error';
+        document.getElementById('sandboxResults').innerHTML = `
+          <div class="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-300 font-mono">
+            ${escapeHtml(err.message)}
+          </div>`;
+        document.getElementById('sandboxTrace').innerHTML = '<p class="text-xs text-mut">Execution halted on error.</p>';
+      }
+    }
+
+    function openInSandbox(sql) {
+      switchView('sandbox');
+      const ed = document.getElementById('sandboxEditor');
+      ed.value = sql;
+      updateLineNumbers(ed, document.getElementById('sandboxGutter'));
+      runSandboxQuery();
+      showToast('Loaded query into Sandbox', 'info');
+    }
+
+    function renderCheatSheet() {
+      document.getElementById('executionOrderGrid').innerHTML = EXECUTION_ORDER.map(s => `
+        <div class="elevated border rounded-lg p-2.5 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] font-bold text-emerald-400">STEP ${s.step}</span>
+          </div>
+          <div class="font-mono text-xs font-semibold mt-1 text-sky-400">${s.clause}</div>
+          <div class="text-[11px] text-sec mt-1 leading-snug">${s.desc}</div>
+        </div>
+      `).join('');
+
+      filterCheatSheet();
+    }
+
+    function filterCheatSheet() {
+      const q = document.getElementById('cheatSearchInput').value.trim().toLowerCase();
+      const cat = document.getElementById('cheatCategoryFilter').value;
+      const filtered = CHEAT_SHEET_CARDS.filter(c => {
+        const matchCat = cat === 'all' || c.category === cat;
+        const matchQ = !q || (c.title + ' ' + c.summary + ' ' + c.code + ' ' + c.notes.join(' ')).toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      const grid = document.getElementById('cheatSheetGrid');
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="col-span-full text-center py-10 text-xs text-mut">No cheat sheet cards match your filter.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map((c, idx) => `
+        <div class="panel border rounded-xl p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-semibold">${escapeHtml(c.title)}</h3>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-400 border border-indigo-500/25 shrink-0">${c.badge}</span>
+            </div>
+            <p class="text-xs text-sec leading-relaxed">${escapeHtml(c.summary)}</p>
+            <pre class="text-[11.5px] font-mono p-3 rounded-lg bg-[var(--bg-canvas)] border hairline overflow-x-auto text-emerald-400">${escapeHtml(c.code)}</pre>
+            <ul class="space-y-1 pt-1">
+              ${c.notes.map(n => `<li class="text-xs text-sec flex items-start gap-2"><span class="text-emerald-400 mt-0.5">•</span><span>${escapeHtml(n)}</span></li>`).join('')}
+            </ul>
+          </div>
+          <div class="pt-2 border-t hairline flex justify-end">
+            <button data-try-idx="${idx}" class="try-cheat-btn px-2.5 py-1 rounded-md elevated border text-xs font-medium text-emerald-400 hover:bg-emerald-500/10 transition flex items-center gap-1.5">
+              <i data-lucide="play" class="w-3 h-3"></i>
+              <span>Try in Sandbox</span>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('.try-cheat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const card = filtered[Number(btn.dataset.tryIdx)];
+          if (card) openInSandbox(card.code);
+        });
+      });
+      lucide.createIcons();
+    }
+
+    function renderSchemaView() {
+      const tabsWrap = document.getElementById('schemaTableTabs');
+      const tables = Object.keys(DATABASE);
+      tabsWrap.innerHTML = tables.map(t => `
+        <button data-stbl="${t}" class="px-3 py-1.5 rounded-md font-mono text-xs border transition ${state.activeSchemaTable === t ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40 font-semibold' : 'elevated hairline text-sec hover:text-[var(--text-primary)]'}">
+          ${t} <span class="text-[10px] opacity-70">(${DATABASE[t].length})</span>
+        </button>
+      `).join('');
+
+      tabsWrap.querySelectorAll('[data-stbl]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeSchemaTable = btn.dataset.stbl;
+          renderSchemaView();
+        });
+      });
+
+      const tblName = state.activeSchemaTable;
+      const meta = SCHEMA_META[tblName];
+      const rows = DATABASE[tblName];
+      document.getElementById('activeSchemaName').textContent = tblName;
+      document.getElementById('activeSchemaMeta').textContent = `· ${rows.length} rows · ${meta.description}`;
+      document.getElementById('schemaColumnsStrip').innerHTML = meta.columns.map(col => `
+        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md elevated border font-mono text-[11px]">
+          <span class="text-[var(--text-primary)] font-medium">${col.name}</span>
+          <span class="text-mut">${col.type}</span>
+          ${col.key ? `<span class="text-[10px] px-1 rounded bg-amber-500/15 text-amber-400">${col.key}</span>` : ''}
+        </span>
+      `).join('');
+
+      document.getElementById('schemaDataTable').innerHTML = `<div class="p-3">${renderDataTable(Object.keys(rows[0]), rows)}</div>`;
+    }
+
+    function renderResourcesView() {
+      const f = state.resourceFilter;
+      const items = CURATED_RESOURCES.filter(r => f === 'all' || r.tags.includes(f));
+      document.getElementById('resourcesGrid').innerHTML = items.map(r => `
+        <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="panel border rounded-xl p-4 hover:border-emerald-500/50 transition flex flex-col justify-between gap-3 group">
+          <div class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-sm font-semibold group-hover:text-emerald-400 transition">${escapeHtml(r.name)}</h3>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 text-mut group-hover:text-emerald-400 shrink-0"></i>
+            </div>
+            <p class="text-xs text-sec leading-relaxed">${escapeHtml(r.bestFor)}</p>
+          </div>
+          <div class="pt-2.5 border-t hairline grid grid-cols-2 gap-1.5 text-[11px] font-mono">
+            <div class="text-emerald-400">${escapeHtml(r.price)}</div>
+            <div class="text-right text-sec">${escapeHtml(r.problems)}</div>
+            <div class="text-mut">${escapeHtml(r.engine)}</div>
+            <div class="text-right text-mut">${escapeHtml(r.account)}</div>
+          </div>
+        </a>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function switchView(viewName) {
+      state.activeView = viewName;
+      ['learn', 'sandbox', 'cheatsheet', 'schema', 'resources'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === viewName);
+      });
+      if (viewName === 'schema') renderSchemaView();
+      if (viewName === 'cheatsheet') renderCheatSheet();
+      if (viewName === 'resources') renderResourcesView();
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 10. EVENT BINDINGS & INIT
+    // =========================================================================
+    function initApp() {
+      loadState();
+      if (state.theme === 'light') document.documentElement.classList.remove('dark');
+
+      // Nav buttons
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+
+      // Mobile curriculum drawer toggle
+      document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+        document.getElementById('curriculumSidebar').classList.toggle('hidden');
+      });
+
+      // Theme toggle
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        state.theme = isDark ? 'dark' : 'light';
+        saveState();
+      });
+
+      // Output tabs
+      document.querySelectorAll('.out-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchOutTab(btn.dataset.outtab));
+      });
+
+      // Lesson prev/next
+      document.getElementById('prevLessonBtn').addEventListener('click', () => {
+        const idx = CURRICULUM.findIndex(l => l.id === state.activeLessonId);
+        if (idx > 0) selectLesson(CURRICULUM[idx - 1].id);
+      });
+      document.getElementById('nextLessonBtn').addEventListener('click', () => {
+        const idx = CURRICULUM.findIndex(l => l.id === state.activeLessonId);
+        if (idx < CURRICULUM.length - 1) selectLesson(CURRICULUM[idx + 1].id);
+      });
+
+      // Expected preview toggle
+      document.getElementById('toggleExpectedBtn').addEventListener('click', () => {
+        const wrap = document.getElementById('expectedPreviewWrap');
+        const hidden = wrap.classList.toggle('hidden');
+        document.getElementById('expectedChevron').style.transform = hidden ? 'rotate(0deg)' : 'rotate(180deg)';
+      });
+
+      // Hints & Solution
+      document.getElementById('hint1Btn').addEventListener('click', () => {
+        const l = getActiveLesson();
+        const c = document.getElementById('hintsContainer');
+        if (!document.getElementById('hint1Box')) {
+          c.insertAdjacentHTML('beforeend', `<div id="hint1Box" class="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs"><strong class="text-amber-400">Hint 1:</strong> <span class="text-sec">${escapeHtml(l.hint1)}</span></div>`);
+        }
+      });
+      document.getElementById('hint2Btn').addEventListener('click', () => {
+        const l = getActiveLesson();
+        const c = document.getElementById('hintsContainer');
+        if (!document.getElementById('hint2Box')) {
+          c.insertAdjacentHTML('beforeend', `<div id="hint2Box" class="rounded-lg border border-sky-500/30 bg-sky-500/10 p-3 text-xs space-y-1"><div class="font-semibold text-sky-400">Hint 2 (Structure):</div><pre class="font-mono text-[11px] text-sec whitespace-pre-wrap">${escapeHtml(l.hint2)}</pre></div>`);
+        }
+      });
+      document.getElementById('solutionBtn').addEventListener('click', () => {
+        const l = getActiveLesson();
+        const c = document.getElementById('hintsContainer');
+        if (!document.getElementById('solutionBox')) {
+          c.insertAdjacentHTML('beforeend', `
+            <div id="solutionBox" class="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3 text-xs space-y-2">
+              <div class="flex items-center justify-between">
+                <strong class="text-emerald-400">Reference Solution</strong>
+                <button id="loadSolutionBtn" class="px-2 py-0.5 rounded elevated border text-[11px] text-emerald-400 hover:bg-emerald-500/10">Load into Editor</button>
+              </div>
+              <pre class="font-mono text-[11.5px] p-2 rounded bg-[var(--bg-canvas)] border hairline overflow-x-auto text-emerald-300">${escapeHtml(l.solution)}</pre>
+            </div>`);
+          document.getElementById('loadSolutionBtn').addEventListener('click', () => {
+            const ed = document.getElementById('sqlEditor');
+            ed.value = l.solution;
+            updateLineNumbers(ed, document.getElementById('sqlGutter'));
+          });
+        }
+      });
+
+      // Editor interactions
+      const sqlEditor = document.getElementById('sqlEditor');
+      sqlEditor.addEventListener('input', () => {
+        updateLineNumbers(sqlEditor, document.getElementById('sqlGutter'));
+        state.drafts[state.activeLessonId] = sqlEditor.value;
+      });
+      sqlEditor.addEventListener('keydown', e => {
+        if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+          e.preventDefault();
+          runAndVet(true);
+        } else if (e.key === 'Tab') {
+          e.preventDefault();
+          const s = sqlEditor.selectionStart, end = sqlEditor.selectionEnd;
+          sqlEditor.value = sqlEditor.value.slice(0, s) + '  ' + sqlEditor.value.slice(end);
+          sqlEditor.selectionStart = sqlEditor.selectionEnd = s + 2;
+        }
+      });
+
+      document.getElementById('submitVetBtn').addEventListener('click', () => runAndVet(true));
+      document.getElementById('runOnlyBtn').addEventListener('click', () => runAndVet(false));
+      document.getElementById('formatSqlBtn').addEventListener('click', () => {
+        sqlEditor.value = formatSQL(sqlEditor.value);
+        updateLineNumbers(sqlEditor, document.getElementById('sqlGutter'));
+      });
+      document.getElementById('resetSqlBtn').addEventListener('click', () => {
+        const l = getActiveLesson();
+        sqlEditor.value = l.starter;
+        delete state.drafts[l.id];
+        saveState();
+        updateLineNumbers(sqlEditor, document.getElementById('sqlGutter'));
+        showToast('Query reset to starter code', 'info');
+      });
+
+      // Quick insert table names
+      document.querySelectorAll('.quick-insert').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const text = btn.dataset.insert;
+          const s = sqlEditor.selectionStart, end = sqlEditor.selectionEnd;
+          sqlEditor.value = sqlEditor.value.slice(0, s) + text + sqlEditor.value.slice(end);
+          sqlEditor.focus();
+          sqlEditor.selectionStart = sqlEditor.selectionEnd = s + text.length;
+          updateLineNumbers(sqlEditor, document.getElementById('sqlGutter'));
+        });
+      });
+
+      // Reset all progress
+      document.getElementById('resetProgressBtn').addEventListener('click', () => {
+        state.completedIds = [];
+        state.drafts = {};
+        saveState();
+        updateGlobalProgress();
+        selectLesson(CURRICULUM[0].id);
+        showToast('All lesson progress cleared', 'info');
+      });
+
+      // Sandbox controls
+      const sbEditor = document.getElementById('sandboxEditor');
+      updateLineNumbers(sbEditor, document.getElementById('sandboxGutter'));
+      sbEditor.addEventListener('input', () => updateLineNumbers(sbEditor, document.getElementById('sandboxGutter')));
+      sbEditor.addEventListener('keydown', e => {
+        if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); runSandboxQuery(); }
+      });
+      document.getElementById('sandboxRunBtn').addEventListener('click', runSandboxQuery);
+      document.getElementById('sandboxFormatBtn').addEventListener('click', () => {
+        sbEditor.value = formatSQL(sbEditor.value);
+        updateLineNumbers(sbEditor, document.getElementById('sandboxGutter'));
+      });
+      document.getElementById('sandboxTemplateSelect').addEventListener('change', e => {
+        const val = e.target.value;
+        if (val && SANDBOX_TEMPLATES[val]) {
+          sbEditor.value = SANDBOX_TEMPLATES[val];
+          updateLineNumbers(sbEditor, document.getElementById('sandboxGutter'));
+          runSandboxQuery();
+        }
+      });
+
+      // Cheat sheet filters
+      document.getElementById('cheatSearchInput').addEventListener('input', filterCheatSheet);
+      document.getElementById('cheatCategoryFilter').addEventListener('change', filterCheatSheet);
+
+      // Schema "Open in Sandbox"
+      document.getElementById('queryThisTableBtn').addEventListener('click', () => {
+        openInSandbox(`SELECT *\nFROM ${state.activeSchemaTable}\nLIMIT 20;`);
+      });
+
+      // Resource filters
+      document.querySelectorAll('.rfilter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.resourceFilter = btn.dataset.rfilter;
+          document.querySelectorAll('.rfilter-btn').forEach(b => {
+            const active = b.dataset.rfilter === state.resourceFilter;
+            b.classList.toggle('elevated', active);
+            b.classList.toggle('border', active);
+            b.classList.toggle('text-[var(--text-primary)]', active);
+            b.classList.toggle('text-sec', !active);
+            b.classList.toggle('border-transparent', !active);
+          });
+          renderResourcesView();
+        });
+      });
+
+      // Initial render
+      updateGlobalProgress();
+      selectLesson(state.activeLessonId);
+      renderCheatSheet();
+      renderSchemaView();
+      renderResourcesView();
+      lucide.createIcons();
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
